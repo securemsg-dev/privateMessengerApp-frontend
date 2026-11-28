@@ -131,7 +131,7 @@ export function useChatSocket(
           Alert.alert(
             "Couldn't send view-once",
             event.detail ||
-              'They need to update Cricchat to receive view-once photos and videos.',
+              'They need to update YsChat to receive view-once photos and videos.',
           );
         }
         void outboxRef.current?.handleError(event);

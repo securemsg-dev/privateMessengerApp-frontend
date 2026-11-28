@@ -5,7 +5,7 @@ import {
 } from '../reportEvidence';
 
 /**
- * The consent gate is the security-critical part of the report flow: Cricchat
+ * The consent gate is the security-critical part of the report flow: YsChat
  * is end-to-end encrypted, so these functions decide whether readable message
  * content ever leaves the device.
  */

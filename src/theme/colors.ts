@@ -1,5 +1,5 @@
 /**
- * Cricchat palette: warm neutrals with a single indigo accent, in a light and
+ * YsChat palette: warm neutrals with a single indigo accent, in a light and
  * a dark variant.
  *
  *  • `primary` is for FILLS that carry white text (sent bubbles, main

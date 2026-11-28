@@ -61,7 +61,7 @@ export const StartChatScreen = () => {
       //    show a friendlier error before mutating anything server-side).
       const lookup = await lookupContactApi(rawDigits);
       if (!lookup.found || !lookup.user) {
-        setServerError('No Cricchat user with that number');
+        setServerError('No YsChat user with that number');
         return;
       }
 

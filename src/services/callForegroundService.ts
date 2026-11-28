@@ -82,7 +82,7 @@ export async function startCallForegroundService(contactName: string): Promise<v
     await notifee.default.createChannel({
       id: CHANNEL_ID,
       name: 'Ongoing calls',
-      description: 'Shown while a Cricchat voice call is in progress.',
+      description: 'Shown while a YsChat voice call is in progress.',
       importance: AndroidImportance.LOW,
       vibration: false,
     });

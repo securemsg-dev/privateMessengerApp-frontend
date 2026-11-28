@@ -22,7 +22,7 @@ import { ReportReason, ReportEvidenceMessage } from '../services/api';
  * Abuse-report sheet — the in-app half of Google Play's UGC reporting
  * requirement.
  *
- * The consent switch is the important part. Cricchat is end-to-end encrypted,
+ * The consent switch is the important part. YsChat is end-to-end encrypted,
  * so the server cannot see reported content; attaching decrypted messages is
  * the only way a moderator can judge a report, and it must be the user's
  * deliberate choice. Default OFF, and the copy states plainly what leaves the
@@ -230,7 +230,7 @@ export const ReportSheet = ({
                     </View>
                   </View>
                   <Text style={[styles.consentNote, { color: colors.textSecondary }]}>
-                    Cricchat is end-to-end encrypted, so we cannot read your chats.
+                    YsChat is end-to-end encrypted, so we cannot read your chats.
                     Turning this on decrypts those messages on your device and sends
                     copies to us so a moderator can see what was sent. Nothing else
                     in your account becomes readable, and your report is reviewed

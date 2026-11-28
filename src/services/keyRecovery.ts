@@ -38,6 +38,9 @@ const SCRYPT_R = 8;
 const SCRYPT_P = 1;
 const MASTER_LEN = 32;
 
+// These strings keep the app's original name ON PURPOSE (app renamed to
+// YsChat in Nov 2026). They are KDF inputs: changing any of them changes every
+// derived verifier and wrap key, locking every existing account out.
 const SALT_PREFIX = 'cricchat-kdf-salt-v1|';
 const INFO_AUTH = utf8ToBytes('cricchat-auth-v1');
 const INFO_WRAP = utf8ToBytes('cricchat-wrap-v1');

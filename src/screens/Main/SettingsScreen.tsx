@@ -30,6 +30,7 @@ import { Avatar } from '../../components/Avatar';
 import { BottomSheet } from '../../components/BottomSheet';
 import { getMeApi, patchMeApi } from '../../services/api';
 import { serverHasFeature } from '../../services/serverFeatures';
+import Constants from 'expo-constants';
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
@@ -398,7 +399,7 @@ export const SettingsScreen = () => {
 
         {/* ── Footer hint ─────────────────────────────────────── */}
         <Text style={[styles.footer, { color: colors.textSecondary }]}>
-          Cricchat · v1.0  ·  end-to-end encrypted
+          {`YsChat · v${Constants.expoConfig?.version ?? ''}  ·  end-to-end encrypted`}
         </Text>
       </ScrollView>
 

@@ -324,7 +324,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       if (!granted) {
         Alert.alert(
           'Microphone access needed',
-          'Cricchat needs the microphone to make voice calls. Please enable it in your system settings.',
+          'YsChat needs the microphone to make voice calls. Please enable it in your system settings.',
         );
       }
       return granted;
@@ -697,7 +697,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       setMediaActive(true);
 
       if (!lookupResult.found || !lookupResult.user) {
-        Alert.alert('Call failed', 'This user is no longer on Cricchat.');
+        Alert.alert('Call failed', 'This user is no longer on YsChat.');
         await cleanupCall();
         return;
       }
@@ -1039,7 +1039,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (!mediaActive) return;
-    void startCallForegroundService(serviceNameRef.current || 'Cricchat call');
+    void startCallForegroundService(serviceNameRef.current || 'YsChat call');
     return () => {
       void stopCallForegroundService();
     };

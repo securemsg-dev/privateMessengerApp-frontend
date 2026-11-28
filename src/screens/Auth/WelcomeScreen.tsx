@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
+  Image,
   Platform,
   StyleSheet,
   Text,
@@ -10,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '../../theme/ThemeContext';
 
@@ -41,15 +43,17 @@ export const WelcomeScreen = () => {
       >
         {/* ── Kicker ─────────────────────────────────────────────────── */}
         <Text style={[styles.kicker, { color: colors.textSecondary }]}>
-          {'CRICCHAT  ·  V1.0'}
+          {`YSCHAT  ·  V${Constants.expoConfig?.version ?? ''}`}
         </Text>
 
         {/* ── Branding ───────────────────────────────────────────────── */}
         <View style={styles.brandBlock}>
-          <View style={[styles.logoCircle, { backgroundColor: colors.surface }]}>
-            <Ionicons name="shield-checkmark" size={52} color={colors.primary} />
-          </View>
-          <Text style={[styles.appName, { color: colors.text }]}>Cricchat</Text>
+          <Image
+            source={require('../../../assets/icon.png')}
+            style={styles.logo}
+            accessibilityIgnoresInvertColors
+          />
+          <Text style={[styles.appName, { color: colors.text }]}>YsChat</Text>
           <Text style={[styles.tagline, { color: colors.textSecondary }]}>
             Be Private. Be Secure.
           </Text>
@@ -133,12 +137,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 36,
   },
-  logoCircle: {
+  // The real app icon, rounded like a home-screen icon (≈22% corner radius).
+  logo: {
     width: 104,
     height: 104,
-    borderRadius: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 23,
     marginBottom: 20,
   },
   appName: {

@@ -398,7 +398,7 @@ const Step2 = ({
       <WarningAck
         colors={colors}
         title="There is no password reset"
-        body="Cricchat has no email or phone number for your account, so nobody can reset this password — not even us. If you forget it, your account and messages cannot be recovered."
+        body="YsChat has no email or phone number for your account, so nobody can reset this password — not even us. If you forget it, your account and messages cannot be recovered."
         ackLabel="I understand. I will keep my private number and password somewhere safe."
         acknowledged={acknowledged}
         onToggle={onToggleAck}
