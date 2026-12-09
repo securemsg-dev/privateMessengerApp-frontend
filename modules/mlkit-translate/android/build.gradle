@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.mlkittranslate'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.mlkittranslate"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // On-device translation; language packs (~30 MB each) download on demand.
+  implementation 'com.google.mlkit:translate:17.0.3'
+  // Language identification with its model bundled in the app (works offline
+  // and without Google Play services).
+  implementation 'com.google.mlkit:language-id:17.0.6'
+}
