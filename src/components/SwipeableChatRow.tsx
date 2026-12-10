@@ -158,7 +158,14 @@ export const SwipeableChatRow = ({
       ]}
     >
       <Ionicons name={icon as any} size={20} color={ON_PRIMARY} />
-      <Text style={styles.actionLabel}>{label}</Text>
+      <Text
+        style={styles.actionLabel}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 
@@ -238,5 +245,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  actionLabel: { color: ON_PRIMARY, fontSize: 12, fontWeight: '600' },
+  actionLabel: {
+    color: ON_PRIMARY,
+    fontSize: 12,
+    fontWeight: '600',
+    paddingHorizontal: 4,
+    textAlign: 'center',
+  },
 });

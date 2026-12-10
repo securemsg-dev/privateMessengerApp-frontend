@@ -8,6 +8,7 @@ import {
   Linking,
   Alert,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -732,12 +733,17 @@ export const ChatListScreen = () => {
 
       {/* Filter chips */}
       {!selectionMode && (
-        <View style={styles.chipRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipScroll}
+          contentContainerStyle={styles.chipRow}
+        >
           <FilterChip label={t('chats.filterAll')} filterKey="all" />
           <FilterChip label={t('chats.filterUnread')} count={unreadCount} filterKey="unread" />
           <FilterChip label={t('chats.filterGroups')} filterKey="groups" />
           <FilterChip label={t('chats.filterPinned')} count={pinnedCount} filterKey="pinned" />
-        </View>
+        </ScrollView>
       )}
 
       <DropdownMenu
@@ -917,6 +923,7 @@ const styles = StyleSheet.create({
   selectionTitle: { fontSize: 18, fontWeight: '600', flex: 1, marginLeft: 8 },
 
   /* Chip row */
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
   chipRow: {
     flexDirection: 'row',
     paddingHorizontal: 20,

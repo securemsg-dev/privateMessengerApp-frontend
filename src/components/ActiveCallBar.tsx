@@ -133,7 +133,9 @@ export const ActiveCallBar = ({
 
           <View style={{ flex: 1 }} />
 
-          <Text style={styles.tapHint}>{t('calls.tapToReturn')}</Text>
+          <Text style={styles.tapHint} numberOfLines={1}>
+            {t('calls.tapToReturn')}
+          </Text>
 
           <Pressable
             accessibilityRole="button"
@@ -203,6 +205,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 0.3,
+    flexShrink: 1,
   },
   endBtn: {
     width: 30,
