@@ -1,7 +1,8 @@
 /**
  * store/slices/settingsSlice.ts
  * ──────────────────────────────
- * On-device user preferences: global notifications toggle + UI language.
+ * On-device user preferences: global notifications toggle, UI language and
+ * the language messages are translated into.
  * Persisted via the secureStorage wrapper (no server round-trip — these are
  * per-device settings).
  */
@@ -13,36 +14,53 @@ import {
   setNotificationsEnabledFlag,
 } from '../../services/push';
 import i18n from '../../i18n';
+import {
+  isSupportedLanguage,
+  LangCode,
+  normalizeLanguageTag,
+  resolveTranslateTarget,
+} from '../../services/translate';
 import * as SecureStore from '../../utils/secureStorage';
 
 export const NOTIFICATIONS_PREF_KEY = 'pref_notifications';
 export const LANGUAGE_PREF_KEY = 'pref_language';
+export const TRANSLATE_TO_PREF_KEY = 'pref_translate_to';
 
 export type Language = 'en' | 'zh';
 
 interface SettingsState {
   notificationsEnabled: boolean;
   language: Language;
+  /** "Translate messages into". null = follow the interface language. */
+  translateTo: LangCode | null;
 }
 
 const initialState: SettingsState = {
   notificationsEnabled: true,
   language: 'en',
+  translateTo: null,
 };
+
+/** The language "Translate" turns messages into. */
+export const selectTranslateTo = (state: { settings: SettingsState }): LangCode =>
+  resolveTranslateTarget(state.settings.translateTo, state.settings.language);
 
 /** Load persisted prefs at app start (dispatched alongside rehydrateThunk). */
 export const loadSettingsThunk = createAsyncThunk<SettingsState, void>(
   'settings/load',
   async () => {
-    const [notifPref, langPref] = await Promise.all([
+    const [notifPref, langPref, translatePref] = await Promise.all([
       SecureStore.getItemAsync(NOTIFICATIONS_PREF_KEY),
       SecureStore.getItemAsync(LANGUAGE_PREF_KEY),
+      SecureStore.getItemAsync(TRANSLATE_TO_PREF_KEY),
     ]);
     const notificationsEnabled = notifPref !== '0';
     const language: Language = langPref === 'zh' ? 'zh' : 'en';
+    const picked = translatePref ? normalizeLanguageTag(translatePref) : null;
+    const translateTo = picked && isSupportedLanguage(picked) ? picked : null;
     setNotificationsEnabledFlag(notificationsEnabled);
     await i18n.changeLanguage(language);
-    return { notificationsEnabled, language };
+    return { notificationsEnabled, language, translateTo };
   },
 );
 
@@ -85,6 +103,16 @@ export const setLanguageThunk = createAsyncThunk<Language, Language>(
   },
 );
 
+/** Pick the "Translate messages into" language; null = follow the interface language. */
+export const setTranslateToThunk = createAsyncThunk<LangCode | null, LangCode | null>(
+  'settings/setTranslateTo',
+  async (lang) => {
+    if (lang) await SecureStore.setItemAsync(TRANSLATE_TO_PREF_KEY, lang);
+    else await SecureStore.deleteItemAsync(TRANSLATE_TO_PREF_KEY);
+    return lang;
+  },
+);
+
 const settingsSlice = createSlice({
   name: 'settings',
   initialState,
@@ -94,12 +122,16 @@ const settingsSlice = createSlice({
       .addCase(loadSettingsThunk.fulfilled, (s, a: PayloadAction<SettingsState>) => {
         s.notificationsEnabled = a.payload.notificationsEnabled;
         s.language = a.payload.language;
+        s.translateTo = a.payload.translateTo;
       })
       .addCase(setNotificationsEnabledThunk.fulfilled, (s, a: PayloadAction<boolean>) => {
         s.notificationsEnabled = a.payload;
       })
       .addCase(setLanguageThunk.fulfilled, (s, a: PayloadAction<Language>) => {
         s.language = a.payload;
+      })
+      .addCase(setTranslateToThunk.fulfilled, (s, a: PayloadAction<LangCode | null>) => {
+        s.translateTo = a.payload;
       });
   },
 });

@@ -145,6 +145,15 @@ export function toMlKitLanguage(uiLanguage: string): LangCode {
   return UI_TO_MLKIT[uiLanguage] ?? ENGLISH;
 }
 
+/**
+ * The language to translate messages into: the one the user picked in
+ * Settings, or — until they pick one — the app's interface language. So
+ * switching the interface language never overrides an explicit choice.
+ */
+export function resolveTranslateTarget(picked: LangCode | null, uiLanguage: string): LangCode {
+  return picked ?? toMlKitLanguage(uiLanguage);
+}
+
 /** Old/alternative codes some platforms report → the code ML Kit translates with. */
 const ALIASES: Record<string, LangCode> = {
   iw: 'he',

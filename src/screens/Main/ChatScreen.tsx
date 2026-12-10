@@ -25,6 +25,7 @@ import {
   updateMessageStatus,
   markViewOnceOpened,
 } from '../../store/slices/chatSlice';
+import { hydrateTranslationsThunk } from '../../store/slices/translationSlice';
 import { markViewOnceOpenedApi } from '../../services/api';
 import { serverHasFeature } from '../../services/serverFeatures';
 import { useContactName } from '../../hooks/useContactName';
@@ -351,7 +352,11 @@ export const ChatScreen = () => {
     // background. (Self-chat is local SQLite — already fast, no cache needed.)
     if (!isSelfChat) {
       dispatch(clearActiveMessages());
-      dispatch(hydrateMessagesThunk(conversationId));
+      // Saved translations after the cached history, so the ones of messages
+      // already known to be deleted are dropped.
+      dispatch(hydrateMessagesThunk(conversationId)).finally(() =>
+        dispatch(hydrateTranslationsThunk(conversationId)),
+      );
     }
     return () => {
       dispatch(setActiveConversation(null));

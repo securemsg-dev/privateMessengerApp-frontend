@@ -67,4 +67,6 @@ export const CACHE_KEYS = {
   messages: (conversationId: string) => `messages:${conversationId}`,
   /** The user's own names for contacts (private number → name). Device-only. */
   contactNames: 'contactnames',
+  /** On-device message translations: { [messageId]: { text, from, to } }. */
+  translations: (conversationId: string) => `translations:${conversationId}`,
 };
