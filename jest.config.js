@@ -16,6 +16,7 @@ module.exports = {
     '^expo-constants$': '<rootDir>/jest/mocks/expo-constants.js',
     '^expo-file-system$': '<rootDir>/jest/mocks/expo-file-system.js',
     '^expo-file-system/legacy$': '<rootDir>/jest/mocks/expo-file-system.js',
+    '^.*/modules/mlkit-translate$': '<rootDir>/jest/mocks/mlkit-translate.js',
   },
   transform: {
     '^.+\\.tsx?$': [
