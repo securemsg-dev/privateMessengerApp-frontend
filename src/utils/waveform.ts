@@ -7,6 +7,8 @@
  * decoding the audio.
  */
 
+import i18n from '../i18n';
+
 export const WAVEFORM_BARS = 40;
 export const WAVEFORM_MAX = 31;
 /** Anything quieter than this is drawn as silence. */
@@ -80,6 +82,6 @@ export function formatDuration(ms: number | undefined | null): string {
  */
 export function voicePreviewText(durationMs?: number): string {
   return durationMs && durationMs > 0
-    ? `🎤 Voice message (${formatDuration(durationMs)})`
-    : '🎤 Voice message';
+    ? i18n.t('preview.voiceDuration', { duration: formatDuration(durationMs) })
+    : i18n.t('preview.voice');
 }

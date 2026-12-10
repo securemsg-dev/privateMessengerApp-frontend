@@ -256,7 +256,7 @@ export const MessageActionSheet = ({
             </Pressable>
           ))}
           <Pressable
-            accessibilityLabel="More reactions"
+            accessibilityLabel={t('chat.moreReactions')}
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
               // Dismiss first: iOS can't present the picker Modal on top of
@@ -312,9 +312,9 @@ export const MessageActionSheet = ({
             },
           ]}
         >
-          {renderMenuItem({ icon: 'arrow-undo-outline', label: 'Reply', onPress: onReply })}
+          {renderMenuItem({ icon: 'arrow-undo-outline', label: t('chat.actionReply'), onPress: onReply })}
           {isText &&
-            renderMenuItem({ icon: 'copy-outline', label: 'Copy text', onPress: onCopy })}
+            renderMenuItem({ icon: 'copy-outline', label: t('chat.actionCopy'), onPress: onCopy })}
           {translateItem && onTranslate &&
             renderMenuItem({
               icon: 'language-outline',
@@ -323,22 +323,22 @@ export const MessageActionSheet = ({
             })}
           {renderMenuItem({
             icon: 'arrow-redo-outline',
-            label: 'Forward',
+            label: t('chat.actionForward'),
             onPress: onForward,
           })}
           {renderMenuItem({
             icon: 'star-outline',
-            label: 'Star message',
+            label: t('chat.actionStar'),
             onPress: onStar,
           })}
           {!isSent && onReportSender &&
-            renderMenuItem({ icon: 'flag-outline', label: 'Report', onPress: onReportSender })}
+            renderMenuItem({ icon: 'flag-outline', label: t('chat.actionReport'), onPress: onReportSender })}
           {!isSent && onBlockSender &&
-            renderMenuItem({ icon: 'ban-outline', label: 'Block sender', onPress: onBlockSender })}
+            renderMenuItem({ icon: 'ban-outline', label: t('chat.actionBlockSender'), onPress: onBlockSender })}
           <View style={[styles.menuDivider, { backgroundColor: colors.border }]} />
           {renderMenuItem({
             icon: 'trash-outline',
-            label: 'Delete',
+            label: t('common.delete'),
             onPress: onDelete,
             destructive: true,
           })}

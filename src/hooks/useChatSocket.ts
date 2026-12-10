@@ -19,6 +19,7 @@ import { saveMessage as saveMessageLocal } from '../services/database';
 import { MediaEnvelope, parseMediaEnvelope } from '../services/crypto';
 import { CryptoConv, decryptFor } from '../services/conversationCrypto';
 import { Outbox } from '../services/outbox';
+import i18n from '../i18n';
 
 /** Server refused a view-once send: the recipient's app predates view-once. */
 export const VIEW_ONCE_RECIPIENT_OUTDATED = 'view_once_recipient_outdated';
@@ -129,9 +130,8 @@ export function useChatSocket(
         // retrying can't help until the other person updates their app.
         if (event.code === VIEW_ONCE_RECIPIENT_OUTDATED) {
           Alert.alert(
-            "Couldn't send view-once",
-            event.detail ||
-              'They need to update YsChat to receive view-once photos and videos.',
+            i18n.t('chat.viewOnceFailedTitle'),
+            event.detail || i18n.t('chat.viewOnceFailedBody'),
           );
         }
         void outboxRef.current?.handleError(event);

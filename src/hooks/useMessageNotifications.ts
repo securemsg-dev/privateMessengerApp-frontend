@@ -15,19 +15,20 @@ import { parseMediaEnvelope } from '../services/crypto';
 import { decryptFor } from '../services/conversationCrypto';
 import { voicePreviewText } from '../utils/waveform';
 import { userSocketBus } from '../services/userSocketBus';
+import i18n from '../i18n';
 
 /** Short, list-friendly preview for non-text messages (payload is encrypted
  *  media, so there's nothing to decrypt into readable text). */
 function previewForType(messageType: MessageType): string | null {
   switch (messageType) {
     case 'image':
-      return '📷 Photo';
+      return i18n.t('preview.photo');
     case 'video':
-      return '🎬 Video';
+      return i18n.t('preview.video');
     case 'voice':
-      return '🎤 Voice message';
+      return i18n.t('preview.voice');
     case 'document':
-      return '📎 Document';
+      return i18n.t('preview.document');
     default:
       return null; // text — decrypt the payload instead
   }

@@ -14,6 +14,7 @@ import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../theme/ThemeContext';
 import { CallMode } from './CallProvider';
+import { useTranslation } from 'react-i18next';
 
 const ON_PRIMARY = '#ffffff';
 const DECLINE_BG = '#dc3545';
@@ -154,6 +155,7 @@ export const CallScreen = ({
   onMinimize,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [seconds, setSeconds] = useState(0);
 
   // Tick the connected-call timer every second
@@ -174,10 +176,10 @@ export const CallScreen = ({
   const isConnected = mode === 'connected';
 
   const statusLabel = isIncoming
-    ? 'INCOMING PRIVATE CALL'
+    ? t('calls.incomingPrivateCall')
     : isOutgoing
-    ? 'PRIVATE CALL'
-    : 'PRIVATE CALL · END-TO-END ENCRYPTED';
+    ? t('calls.privateCall')
+    : t('calls.privateCallEncrypted');
 
   return (
     // Android hardware back minimises rather than hangs up — losing a call to a
@@ -201,7 +203,7 @@ export const CallScreen = ({
               {onMinimize ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Minimise call"
+                  accessibilityLabel={t('calls.minimise')}
                   hitSlop={10}
                   onPress={() => {
                     Haptics.selectionAsync().catch(() => {});
@@ -237,21 +239,21 @@ export const CallScreen = ({
                 <View style={styles.connectedRow}>
                   <View style={styles.connectedDot} />
                   <Text style={styles.connectedText}>
-                    CONNECTED  ·  {formatDuration(seconds)}
+                    {t('calls.connectedDuration', { duration: formatDuration(seconds) })}
                   </Text>
                 </View>
               ) : isConnecting ? (
-                <Text style={styles.subline}>Connecting…</Text>
+                <Text style={styles.subline}>{t('calls.connecting')}</Text>
               ) : (
                 <Text style={styles.subline}>
-                  {formatPrivateNumber(contactNumber) || 'Calling…'}
+                  {formatPrivateNumber(contactNumber) || t('calls.calling')}
                 </Text>
               )}
 
               {isConnected && (
                 <View style={styles.encryptionPill}>
                   <Ionicons name="lock-closed" size={11} color={ON_PRIMARY} />
-                  <Text style={styles.encryptionText}>End-to-end encrypted</Text>
+                  <Text style={styles.encryptionText}>{t('calls.encrypted')}</Text>
                 </View>
               )}
             </View>
@@ -261,13 +263,13 @@ export const CallScreen = ({
               <View style={styles.controlsRow}>
                 <ControlButton
                   icon={muted ? 'mic-off' : 'mic-off-outline'}
-                  label="Mute"
+                  label={t('calls.mute')}
                   active={muted}
                   onPress={onToggleMute}
                 />
                 <ControlButton
                   icon={speakerOn ? 'volume-high' : 'volume-high-outline'}
-                  label="Speaker"
+                  label={t('calls.speaker')}
                   active={speakerOn}
                   onPress={onToggleSpeaker}
                 />
@@ -291,7 +293,7 @@ export const CallScreen = ({
                     >
                       <Ionicons name="call" size={28} color={ON_PRIMARY} style={{ transform: [{ rotate: '135deg' }] }} />
                     </Pressable>
-                    <Text style={styles.bigBtnLabel}>Decline</Text>
+                    <Text style={styles.bigBtnLabel}>{t('calls.decline')}</Text>
                   </View>
                   <View style={styles.dualBtnCol}>
                     <Pressable
@@ -306,7 +308,7 @@ export const CallScreen = ({
                     >
                       <Ionicons name="call" size={28} color={ON_PRIMARY} />
                     </Pressable>
-                    <Text style={styles.bigBtnLabel}>Accept</Text>
+                    <Text style={styles.bigBtnLabel}>{t('calls.accept')}</Text>
                   </View>
                 </View>
               ) : (
@@ -328,10 +330,10 @@ export const CallScreen = ({
                       style={{ transform: [{ rotate: '135deg' }] }}
                     />
                   </Pressable>
-                  <Text style={styles.bigBtnLabel}>End call</Text>
+                  <Text style={styles.bigBtnLabel}>{t('calls.endCall')}</Text>
                   {(isOutgoing || isConnecting) && (
                     <Text style={styles.dialingText}>
-                      {isConnecting ? 'Connecting…' : 'Calling…'}
+                      {isConnecting ? t('calls.connecting') : t('calls.calling')}
                     </Text>
                   )}
                 </View>

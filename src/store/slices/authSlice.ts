@@ -31,6 +31,7 @@ import { wipeLocalData } from '../../services/database';
 import { clearKeyPair, createFreshKeyPair, restoreKeyPair, ensureKeyPairFor } from '../../services/crypto';
 import { deriveKeyMaterial, wrapSecretKey, unwrapSecretKey } from '../../services/keyRecovery';
 import { clearCache } from '../../services/cache';
+import i18n from '../../i18n';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -120,7 +121,7 @@ async function restoreKeyPairFromBackup(
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.detail || `HTTP ${err.status}`;
   if (err instanceof Error) return err.message;
-  return 'Unknown error';
+  return i18n.t('auth.unknownError');
 }
 
 // ── Thunks ───────────────────────────────────────────────────────────────────
@@ -317,7 +318,7 @@ export const unlockAppThunk = createAsyncThunk<
 >('auth/unlock', async ({ password }, { rejectWithValue }) => {
   const cachedPN = await SecureStore.getItemAsync(CACHED_PRIVATE_NUMBER_KEY);
   if (!cachedPN || !/^\d{10}$/.test(cachedPN)) {
-    return rejectWithValue('No cached account — please sign in again');
+    return rejectWithValue(i18n.t('auth.noCachedAccount'));
   }
   try {
     const mat = await deriveKeyMaterial(password, cachedPN);
@@ -480,7 +481,7 @@ const authSlice = createSlice({
       })
       .addCase(registerThunk.rejected, (s, a) => {
         s.status = 'error';
-        s.error = a.payload ?? 'Registration failed';
+        s.error = a.payload ?? i18n.t('auth.registrationFailed');
       })
       .addCase(loginThunk.pending, (s) => {
         s.status = 'loading';
@@ -496,7 +497,7 @@ const authSlice = createSlice({
       })
       .addCase(loginThunk.rejected, (s, a) => {
         s.status = 'error';
-        s.error = a.payload ?? 'Login failed';
+        s.error = a.payload ?? i18n.t('auth.loginFailed');
       })
       .addCase(confirmDeleteFromLoginThunk.pending, (s) => {
         s.status = 'loading';
@@ -505,7 +506,7 @@ const authSlice = createSlice({
       .addCase(confirmDeleteFromLoginThunk.fulfilled, clearAuth)
       .addCase(confirmDeleteFromLoginThunk.rejected, (s, a) => {
         s.status = 'error';
-        s.error = a.payload ?? 'Delete failed';
+        s.error = a.payload ?? i18n.t('auth.deleteFailed');
       })
       .addCase(deleteAccountThunk.pending, (s) => {
         s.status = 'loading';
@@ -514,7 +515,7 @@ const authSlice = createSlice({
       .addCase(deleteAccountThunk.fulfilled, clearAuth)
       .addCase(deleteAccountThunk.rejected, (s, a) => {
         s.status = 'error';
-        s.error = a.payload ?? 'Delete failed';
+        s.error = a.payload ?? i18n.t('auth.deleteFailed');
       })
       .addCase(logoutThunk.fulfilled, clearAuth)
       .addCase(rehydrateThunk.fulfilled, (s, a) => {
@@ -542,7 +543,7 @@ const authSlice = createSlice({
       })
       .addCase(unlockAppThunk.rejected, (s, a) => {
         s.status = 'error';
-        s.error = a.payload ?? 'Unlock failed';
+        s.error = a.payload ?? i18n.t('auth.unlockFailed');
       });
   },
 });

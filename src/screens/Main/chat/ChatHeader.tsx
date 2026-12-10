@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { styles } from './styles';
 import { Avatar } from '../../../components/Avatar';
 import { formatPresence, PeerPresence } from '../../../utils/presence';
+import { useTranslation } from 'react-i18next';
 
 interface Colors {
   text: string;
@@ -64,6 +65,7 @@ export const ChatHeader = ({
   memberCount,
   onOpenInfo,
 }: Props) => {
+  const { t } = useTranslation();
   const presenceText = formatPresence(presence);
   const online = !!presence?.online;
   return (
@@ -83,7 +85,7 @@ export const ChatHeader = ({
         disabled={isSelfChat || !onOpenInfo}
         activeOpacity={0.7}
         accessibilityRole="button"
-        accessibilityLabel={`${contactName}, contact info`}
+        accessibilityLabel={t('chat.contactInfoA11y', { name: contactName })}
       >
         <Avatar
           profilePictureKey={isSelfChat ? null : contactProfilePictureKey}
@@ -125,12 +127,14 @@ export const ChatHeader = ({
         )}
         {isSelfChat && (
           <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
-            Personal space · synced locally
+            {t('chat.selfChatSubtitle')}
           </Text>
         )}
         {isGroup && (
           <Text style={[styles.headerSub, { color: colors.textSecondary }]} numberOfLines={1}>
-            {memberCount ? `${memberCount} members · tap for group info` : 'Group'}
+            {memberCount
+              ? t(memberCount === 1 ? 'chat.groupOneMember' : 'chat.groupMembers', { count: memberCount })
+              : t('chat.group')}
           </Text>
         )}
       </View>
@@ -151,7 +155,7 @@ export const ChatHeader = ({
       <TouchableOpacity
         style={styles.headerIcon}
         onPress={onOverflow}
-        accessibilityLabel="More options"
+        accessibilityLabel={t('chat.moreOptions')}
         accessibilityRole="button"
       >
         <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />

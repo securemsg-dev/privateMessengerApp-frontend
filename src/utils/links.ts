@@ -1,4 +1,6 @@
 /** http(s) links found in a piece of text, in order, without duplicates. */
+
+import i18n from '../i18n';
 export function extractLinks(text: string): string[] {
   const found = text.match(/https?:\/\/[^\s<>"']+/gi) ?? [];
   const seen = new Set<string>();
@@ -18,7 +20,7 @@ export function extractLinks(text: string): string[] {
 export function monthLabel(iso: string, now = new Date()): string {
   const d = new Date(iso);
   if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
-    return 'This month';
+    return i18n.t('media.thisMonth');
   }
-  return d.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
 }

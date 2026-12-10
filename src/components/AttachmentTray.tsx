@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const ON_PRIMARY = '#ffffff';
 const TRAY_HEIGHT = 132;
@@ -51,6 +52,7 @@ export const AttachmentTray = ({
   onPickViewOnce,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const heightAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
@@ -73,14 +75,14 @@ export const AttachmentTray = ({
       <Animated.View style={[styles.row, { opacity: opacityAnim }]}>
         <TrayItem
           icon="image"
-          label="Gallery"
+          label={t('chat.trayGallery')}
           bg={colors.primary}
           textColor={colors.text}
           onPress={onPickGallery}
         />
         <TrayItem
           icon="camera"
-          label="Camera"
+          label={t('chat.trayCamera')}
           bg={colors.primary}
           textColor={colors.text}
           onPress={onPickCamera}
@@ -88,7 +90,7 @@ export const AttachmentTray = ({
         {onPickViewOnce && (
           <TrayItem
             icon="timer-outline"
-            label="View once"
+            label={t('chat.viewOnce')}
             bg={colors.primary}
             textColor={colors.text}
             onPress={onPickViewOnce}
@@ -96,14 +98,14 @@ export const AttachmentTray = ({
         )}
         <TrayItem
           icon="document-text"
-          label="File"
+          label={t('chat.trayFile')}
           bg={colors.primary}
           textColor={colors.text}
           onPress={onPickFile}
         />
         <TrayItem
           icon="mic"
-          label="Voice"
+          label={t('chat.voice')}
           bg={colors.primary}
           textColor={colors.text}
           onPress={onStartVoice}

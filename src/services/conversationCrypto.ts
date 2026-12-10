@@ -18,6 +18,7 @@ import {
   MissingRecipientKeyError,
 } from './crypto';
 import { describeSystemEvent } from '../utils/systemMessage';
+import i18n from '../i18n';
 
 export interface CryptoMember {
   userId: string;
@@ -45,14 +46,14 @@ export function canEncrypt(conv: CryptoConv): boolean {
 /** User-facing explanation for a failed encrypt. */
 export function encryptionErrorText(err: unknown, isGroup: boolean): string {
   if (err instanceof MissingRecipientKeyError) {
-    return "Someone in this group hasn't set up encryption yet, so the message wasn't sent.";
+    return i18n.t('crypto.memberNoKey');
   }
   if (err instanceof EncryptionUnavailableError || err === undefined) {
     return isGroup
-      ? "This group's member list isn't loaded yet. Check your connection and try again."
-      : "This contact's encryption key isn't available yet. Check your connection and try again.";
+      ? i18n.t('crypto.groupNotLoaded')
+      : i18n.t('crypto.peerKeyMissing');
   }
-  return 'The message could not be encrypted, so it was not sent.';
+  return i18n.t('crypto.encryptFailed');
 }
 
 /** Encrypt an outgoing payload for this conversation. Throws if impossible. */
@@ -84,16 +85,16 @@ export async function decryptFor(
   if (isGroupEnvelope(msg.payload)) {
     const senderKey =
       msg.senderPublicKey ?? conv.members.find((m) => m.userId === msg.senderId)?.publicKey ?? null;
-    if (!senderKey || !myUserId) return '🔒 Encrypted message';
+    if (!senderKey || !myUserId) return i18n.t('crypto.encryptedMessage');
     try {
-      return (await decryptGroupMessage(msg.payload, myUserId, senderKey)) ?? '🔒 Cannot decrypt';
+      return (await decryptGroupMessage(msg.payload, myUserId, senderKey)) ?? i18n.t('crypto.cannotDecrypt');
     } catch {
-      return '🔒 Cannot decrypt';
+      return i18n.t('crypto.cannotDecrypt');
     }
   }
   try {
     return await decryptOrFallback(msg.payload, conv.peerPublicKey);
   } catch {
-    return '🔒 Cannot decrypt';
+    return i18n.t('crypto.cannotDecrypt');
   }
 }

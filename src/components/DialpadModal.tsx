@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
 import { useCall } from './CallProvider';
 import { createConversationApi } from '../services/api';
+import { useTranslation } from 'react-i18next';
 
 const KEYS = [
   ['1', '2', '3'],
@@ -27,6 +28,7 @@ interface Props {
 
 export const DialpadModal = ({ visible, onClose }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { startOutgoingCall } = useCall();
   const [number, setNumber] = useState('');
   const [calling, setCalling] = useState(false);
@@ -47,13 +49,13 @@ export const DialpadModal = ({ visible, onClose }: Props) => {
       // startOutgoingCall validates the number via lookup and bails if unknown.
       const conv = await createConversationApi(number);
       await startOutgoingCall({
-        name: `User ${number}`,
+        name: t('calls.userNumber', { number }),
         number,
         conversationId: conv.id,
       });
       handleClose();
     } catch {
-      Alert.alert('Call failed', 'Could not reach that number. Check it and try again.');
+      Alert.alert(t('calls.callFailed'), t('calls.couldNotReach'));
     } finally {
       setCalling(false);
     }

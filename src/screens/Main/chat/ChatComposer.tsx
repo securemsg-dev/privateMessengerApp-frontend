@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ON_PRIMARY, styles } from './styles';
+import { useTranslation } from 'react-i18next';
 
 interface Colors {
   text: string;
@@ -50,7 +51,9 @@ export const ChatComposer = ({
   togglePlus,
   onEmojiPress,
   onSelectionChange,
-}: Props) => (
+}: Props) => {
+  const { t } = useTranslation();
+  return (
   <View
     style={[
       styles.composer,
@@ -73,7 +76,7 @@ export const ChatComposer = ({
       <TextInput
         ref={textInputRef}
         style={[styles.textInput, { color: colors.text }]}
-        placeholder={`Message ${firstName}`}
+        placeholder={t('chat.messagePlaceholder', { name: firstName })}
         placeholderTextColor={colors.textSecondary}
         value={text}
         onChangeText={setText}
@@ -111,4 +114,5 @@ export const ChatComposer = ({
       </View>
     )}
   </View>
-);
+  );
+};

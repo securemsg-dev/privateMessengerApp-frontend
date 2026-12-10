@@ -15,6 +15,7 @@ import { ChatSocket } from '../services/socket';
 import { encryptFor } from '../services/conversationCrypto';
 import { deleteMessageApi, starMessageApi, ApiError } from '../services/api';
 import { BubbleRect } from '../components/MessageActionSheet';
+import i18n from '../i18n';
 
 interface ActionSheetState {
   message: Message;
@@ -42,7 +43,7 @@ export function useMessageActions(
     if (m.type !== 'text') return;
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     Clipboard.setString(m.content);
-    Alert.alert('Copied', 'Message text copied to clipboard.');
+    Alert.alert(i18n.t('chat.copiedTitle'), i18n.t('chat.copiedBody'));
   };
 
   const handleStar = (m: Message) => {
@@ -66,8 +67,8 @@ export function useMessageActions(
       } catch (err) {
         dispatch(upsertMessage({ message: m }));
         Alert.alert(
-          "Couldn't delete",
-          err instanceof ApiError ? err.detail : 'Try again later.',
+          i18n.t('chat.couldNotDelete'),
+          err instanceof ApiError ? err.detail : i18n.t('chat.tryLater'),
         );
       }
     };
@@ -85,8 +86,8 @@ export function useMessageActions(
       } catch (err) {
         dispatch(upsertMessage({ message: m }));
         Alert.alert(
-          "Couldn't delete for everyone",
-          err instanceof ApiError ? err.detail : 'Try again later.',
+          i18n.t('chat.couldNotDeleteEveryone'),
+          err instanceof ApiError ? err.detail : i18n.t('chat.tryLater'),
         );
       }
     };
@@ -95,12 +96,12 @@ export function useMessageActions(
       text: string;
       style?: 'default' | 'cancel' | 'destructive';
       onPress?: () => void;
-    }> = [{ text: 'Cancel', style: 'cancel' }];
+    }> = [{ text: i18n.t('common.cancel'), style: 'cancel' }];
     if (canDeleteForEveryone) {
-      buttons.push({ text: 'Delete for everyone', style: 'destructive', onPress: doDeleteForEveryone });
+      buttons.push({ text: i18n.t('chat.deleteForEveryone'), style: 'destructive', onPress: doDeleteForEveryone });
     }
-    buttons.push({ text: 'Delete for me', style: 'destructive', onPress: doDeleteForMe });
-    Alert.alert('Delete message', 'This message will be removed.', buttons);
+    buttons.push({ text: i18n.t('chat.deleteForMe'), style: 'destructive', onPress: doDeleteForMe });
+    Alert.alert(i18n.t('chat.deleteMessageTitle'), i18n.t('chat.deleteMessageBody'), buttons);
   };
 
   const handleReact = (m: Message, emoji: string) => {
@@ -109,11 +110,11 @@ export function useMessageActions(
 
   const handleForward = (m: Message) => {
     if (m.deletedAt) {
-      Alert.alert("Can't forward", 'This message was deleted.');
+      Alert.alert(i18n.t('chat.cantForward'), i18n.t('chat.cantForwardDeleted'));
       return;
     }
     if (m.type !== 'text') {
-      Alert.alert("Can't forward yet", 'Only text messages can be forwarded in this version.');
+      Alert.alert(i18n.t('chat.cantForwardYet'), i18n.t('chat.cantForwardMedia'));
       return;
     }
     setForwardingMessage(m);
@@ -135,7 +136,7 @@ export function useMessageActions(
       }
       payload = await encryptFor(cryptoConvOf(dest), m.content);
     } catch (err) {
-      Alert.alert("Couldn't forward", 'This message could not be encrypted for that chat.');
+      Alert.alert(i18n.t('chat.couldNotForward'), i18n.t('chat.couldNotForwardBody'));
       console.warn('[forward] encrypt failed:', err);
       return;
     }
@@ -147,7 +148,10 @@ export function useMessageActions(
       }
     });
     void sock.connect();
-    Alert.alert('Forwarded', `Sent to ${target.contactName || 'chat'}.`);
+    Alert.alert(
+      i18n.t('chat.forwardedTitle'),
+      target.contactName ? i18n.t('chat.forwardedTo', { name: target.contactName }) : i18n.t('chat.forwardedToChat'),
+    );
   };
 
   return {

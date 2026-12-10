@@ -30,6 +30,7 @@ import * as Crypto from 'expo-crypto';
 
 import * as SecureStore from '../utils/secureStorage';
 import { sanitizeWaveform } from '../utils/waveform';
+import i18n from '../i18n';
 
 // ── PRNG: hook tweetnacl into Expo's CSPRNG ──────────────────────────────────
 // tweetnacl needs a high-quality random source. We wire it to expo-crypto
@@ -265,9 +266,9 @@ export async function decryptOrFallback(
   // Detect the JSON envelope cheaply before paying for a full parse.
   const looksLikeEnvelope = payload.startsWith('{') && payload.includes('"v"');
   if (!looksLikeEnvelope) return payload;
-  if (!peerPublicKeyB64) return '🔒 Encrypted message';
+  if (!peerPublicKeyB64) return i18n.t('crypto.encryptedMessage');
   const decrypted = await decryptMessage(payload, peerPublicKeyB64);
-  return decrypted ?? '🔒 Cannot decrypt';
+  return decrypted ?? i18n.t('crypto.cannotDecrypt');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

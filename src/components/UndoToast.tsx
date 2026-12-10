@@ -3,6 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   visible: boolean;
@@ -13,6 +14,7 @@ interface Props {
 
 export const UndoToast = ({ visible, message, onUndo, onDismiss }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const translateY = useRef(new Animated.Value(80)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -72,7 +74,7 @@ export const UndoToast = ({ visible, message, onUndo, onDismiss }: Props) => {
           hitSlop={8}
           style={({ pressed }) => [styles.undoBtn, pressed && { opacity: 0.7 }]}
         >
-          <Text style={[styles.undoLabel, { color: colors.primary }]}>UNDO</Text>
+          <Text style={[styles.undoLabel, { color: colors.primary }]}>{t('common.undo')}</Text>
         </Pressable>
         <Pressable onPress={onDismiss} hitSlop={8} style={styles.closeBtn}>
           <Ionicons name="close" size={18} color={colors.background} />

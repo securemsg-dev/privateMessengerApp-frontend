@@ -31,6 +31,7 @@ import {
 import { cacheGet, cacheSet, CACHE_KEYS } from '../../services/cache';
 import { voicePreviewText } from '../../utils/waveform';
 import type { PeerPresence } from '../../utils/presence';
+import i18n from '../../i18n';
 
 /* ── Types ─────────────────────────────────────────────── */
 
@@ -267,9 +268,9 @@ async function previewFor(
   const lastMsg = c.last_message;
   if (!lastMsg) return '';
   const type = lastMsg.message_type;
-  if (type === 'image') return '📷 Photo';
-  if (type === 'video') return '🎥 Video';
-  if (type === 'document') return '📎 Document';
+  if (type === 'image') return i18n.t('preview.photo');
+  if (type === 'video') return i18n.t('preview.video');
+  if (type === 'document') return i18n.t('preview.document');
   const text = await decryptFor(
     crypto,
     {
@@ -311,7 +312,7 @@ export async function conversationFromDTO(
     }));
     const conv: Conversation = {
       id: c.id,
-      contactName: c.name || 'Group',
+      contactName: c.name || i18n.t('chat.group'),
       contactPrivateNumber: '',
       contactProfilePictureKey: null,
       contactPublicKey: null,
@@ -646,11 +647,11 @@ export const hydrateMessagesThunk = createAsyncThunk<
 /** Default text shown in a bubble while an encrypted media blob is being
  *  fetched + decrypted, and in chat-list previews for media messages. */
 export function mediaPlaceholder(mime: string): string {
-  if (mime.startsWith('image/')) return '📷 Photo';
-  if (mime.startsWith('video/')) return '🎥 Video';
-  if (mime.startsWith('audio/')) return '🎤 Voice message';
-  if (mime === 'application/pdf') return '📄 PDF Document';
-  return '📎 Document';
+  if (mime.startsWith('image/')) return i18n.t('preview.photo');
+  if (mime.startsWith('video/')) return i18n.t('preview.video');
+  if (mime.startsWith('audio/')) return i18n.t('preview.voice');
+  if (mime === 'application/pdf') return i18n.t('preview.pdf');
+  return i18n.t('preview.document');
 }
 
 /**
@@ -753,14 +754,14 @@ export const deleteSelectedConversationsThunk = createAsyncThunk<
 
 /** Chat-list preview text for a message already decrypted in the thread. */
 export function listPreviewOf(m: Message): string {
-  if (m.viewOnce) return m.type === 'video' ? '🎥 Video' : '📷 Photo';
+  if (m.viewOnce) return m.type === 'video' ? i18n.t('preview.video') : i18n.t('preview.photo');
   switch (m.type) {
     case 'image':
-      return '📷 Photo';
+      return i18n.t('preview.photo');
     case 'video':
-      return '🎥 Video';
+      return i18n.t('preview.video');
     case 'document':
-      return '📎 Document';
+      return i18n.t('preview.document');
     case 'voice':
       return voicePreviewText(mediaMetaOf(m).durationMs);
     default:

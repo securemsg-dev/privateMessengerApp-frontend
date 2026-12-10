@@ -15,6 +15,7 @@ import {
   State,
 } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
+import { useTranslation } from 'react-i18next';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const ACTION_WIDTH = 80;
@@ -56,6 +57,7 @@ export const SwipeableChatRow = ({
   onDelete,
   rowBg,
 }: Props) => {
+  const { t } = useTranslation();
   const dragX = useRef(new Animated.Value(0)).current;
   const lightHapticRef = useRef(false);
   const mediumHapticRef = useRef(false);
@@ -166,13 +168,13 @@ export const SwipeableChatRow = ({
       <View style={styles.leftActions} pointerEvents="box-none">
         <ActionButton
           icon={isPinned ? 'pin' : 'pin-outline'}
-          label={isPinned ? 'Unpin' : 'Pin'}
+          label={isPinned ? t('chats.unpin') : t('chats.pin')}
           bg={ACTION_BG.pin}
           onPress={onPin}
         />
         <ActionButton
           icon={hasUnread ? 'mail-open-outline' : 'ellipse'}
-          label={hasUnread ? 'Read' : 'Unread'}
+          label={hasUnread ? t('chats.markRead') : t('chats.markUnread')}
           bg={ACTION_BG.unread}
           onPress={onUnread}
         />
@@ -182,13 +184,13 @@ export const SwipeableChatRow = ({
       <View style={styles.rightActions} pointerEvents="box-none">
         <ActionButton
           icon={isMuted ? 'notifications-outline' : 'notifications-off-outline'}
-          label={isMuted ? 'Unmute' : 'Mute'}
+          label={isMuted ? t('chats.unmute') : t('chats.mute')}
           bg={ACTION_BG.mute}
           onPress={onMute}
         />
         <ActionButton
           icon="trash-outline"
-          label="Delete"
+          label={t('common.delete')}
           bg={ACTION_BG.delete}
           onPress={onDelete}
         />

@@ -20,6 +20,7 @@
  * a call the user is actually on, so failures are logged and swallowed.
  */
 import { Platform } from 'react-native';
+import i18n from '../i18n';
 
 const CHANNEL_ID = 'ongoing-call';
 const NOTIFICATION_ID = 'cricchat-ongoing-call';
@@ -81,15 +82,15 @@ export async function startCallForegroundService(contactName: string): Promise<v
     // a status indicator and a policy requirement — it shouldn't buzz or peek.
     await notifee.default.createChannel({
       id: CHANNEL_ID,
-      name: 'Ongoing calls',
-      description: 'Shown while a YsChat voice call is in progress.',
+      name: i18n.t('calls.channelName'),
+      description: i18n.t('calls.channelDescription'),
       importance: AndroidImportance.LOW,
       vibration: false,
     });
 
     await notifee.default.displayNotification({
       id: NOTIFICATION_ID,
-      title: 'Ongoing call',
+      title: i18n.t('calls.ongoingCall'),
       body: contactName,
       android: {
         channelId: CHANNEL_ID,

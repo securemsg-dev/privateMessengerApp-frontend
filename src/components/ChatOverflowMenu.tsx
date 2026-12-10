@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The ⋮ menu in the chat header. Currently the home of the two Play-required
@@ -33,6 +34,7 @@ export const ChatOverflowMenu = ({
   onReport,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Modal
@@ -68,7 +70,7 @@ export const ChatOverflowMenu = ({
               ]}
               numberOfLines={1}
             >
-              {isBlocked ? `Unblock ${contactName}` : `Block ${contactName}`}
+              {isBlocked ? t('chat.unblockName', { name: contactName }) : t('chat.blockName', { name: contactName })}
             </Text>
           </Pressable>
 
@@ -94,7 +96,7 @@ export const ChatOverflowMenu = ({
               ]}
               numberOfLines={1}
             >
-              Report {contactName}
+              {t('chat.reportName', { name: contactName })}
             </Text>
           </Pressable>
         </View>

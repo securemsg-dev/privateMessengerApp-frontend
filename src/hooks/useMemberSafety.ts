@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { blockUserApi, reportUserApi, ReportReason } from '../services/api';
 import { Message } from '../store/slices/chatSlice';
 import { buildEvidence, buildReportBody } from '../utils/reportEvidence';
+import i18n from '../i18n';
 
 export interface SafetyTarget {
   userId: string;
@@ -32,19 +33,19 @@ export function useMemberSafety(
 
   const blockMember = useCallback((t: SafetyTarget) => {
     Alert.alert(
-      `Block ${t.name}?`,
-      `They won't be able to message or call you, and you won't see their messages in groups. ${t.name} will not be told.`,
+      i18n.t('safety.blockTitle', { name: t.name }),
+      i18n.t('safety.blockMemberBody', { name: t.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('common.cancel'), style: 'cancel' },
         {
-          text: 'Block',
+          text: i18n.t('safety.block'),
           style: 'destructive',
           onPress: async () => {
             try {
               await blockUserApi(t.userId);
-              Alert.alert('Blocked', `${t.name} has been blocked.`);
+              Alert.alert(i18n.t('safety.blockedTitle'), i18n.t('safety.blockedBody', { name: t.name }));
             } catch {
-              Alert.alert('Could not block', 'Please try again.');
+              Alert.alert(i18n.t('safety.couldNotBlock'), i18n.t('common.tryAgain'));
             }
           },
         },
@@ -76,11 +77,11 @@ export function useMemberSafety(
         }
         setTarget(null);
         Alert.alert(
-          'Report sent',
-          'Thanks — our team reviews reports within 24 hours. You will not be contacted unless we need more information.',
+          i18n.t('safety.reportSentTitle'),
+          i18n.t('safety.reportSentBody'),
         );
       } catch {
-        Alert.alert('Could not send report', 'Please check your connection and try again.');
+        Alert.alert(i18n.t('safety.reportFailedTitle'), i18n.t('safety.reportFailedBody'));
       } finally {
         setSubmitting(false);
       }

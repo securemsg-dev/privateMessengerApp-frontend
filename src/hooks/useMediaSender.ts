@@ -12,6 +12,7 @@ import { Outbox } from '../services/outbox';
 import { encryptionErrorText } from '../services/conversationCrypto';
 import { uploadEncryptedMedia } from '../services/media';
 import { serverHasFeature } from '../services/serverFeatures';
+import i18n from '../i18n';
 
 export function useMediaSender(
   conversationId: string,
@@ -58,7 +59,7 @@ export function useMediaSender(
       const outbox = outboxRef.current;
       if (!outbox || !outbox.canEncrypt()) {
         dispatch(updateMessageStatus({ id: localId, status: 'failed' }));
-        Alert.alert('Media not sent', encryptionErrorText(undefined, !!outbox?.isGroup()));
+        Alert.alert(i18n.t('chat.mediaNotSent'), encryptionErrorText(undefined, !!outbox?.isGroup()));
         return;
       }
       const { envelope } = await uploadEncryptedMedia(localUri, mime, meta);
@@ -83,15 +84,15 @@ export function useMediaSender(
       } catch (err) {
         if (__DEV__) console.warn('[crypto] envelope encrypt failed; not sending:', err);
         dispatch(updateMessageStatus({ id: localId, status: 'failed' }));
-        Alert.alert('Media not sent', encryptionErrorText(err, outbox.isGroup()));
+        Alert.alert(i18n.t('chat.mediaNotSent'), encryptionErrorText(err, outbox.isGroup()));
         return;
       }
     } catch (err) {
       if (__DEV__) console.warn('[media] upload failed, message not delivered:', err);
       dispatch(updateMessageStatus({ id: localId, status: 'failed' }));
       Alert.alert(
-        'Upload failed',
-        'Your media was saved locally but could not be sent. Tap and hold to retry later.',
+        i18n.t('chat.uploadFailedTitle'),
+        i18n.t('chat.uploadFailedBody'),
       );
     }
   };

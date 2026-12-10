@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../theme/ThemeContext';
 import { ReportReason, ReportEvidenceMessage } from '../services/api';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Abuse-report sheet — the in-app half of Google Play's UGC reporting
@@ -35,15 +36,16 @@ interface ReasonOption {
   hint: string;
 }
 
+// label / hint are locale keys (report.*).
 const REASONS: ReasonOption[] = [
-  { value: 'harassment', label: 'Harassment or bullying', hint: 'Threats, abuse, or repeated unwanted contact' },
-  { value: 'spam', label: 'Spam or scam', hint: 'Unsolicited ads, phishing, or fraud' },
-  { value: 'hate_speech', label: 'Hate speech', hint: 'Attacks based on identity' },
-  { value: 'sexual_content', label: 'Unwanted sexual content', hint: 'Explicit content you did not ask for' },
-  { value: 'child_safety', label: 'Child safety', hint: 'Content that endangers a minor' },
-  { value: 'violence', label: 'Violence or threats', hint: 'Threats of harm to anyone' },
-  { value: 'impersonation', label: 'Impersonation', hint: 'Pretending to be someone else' },
-  { value: 'other', label: 'Something else', hint: 'Tell us what happened below' },
+  { value: 'harassment', label: 'report.harassment', hint: 'report.harassmentHint' },
+  { value: 'spam', label: 'report.spam', hint: 'report.spamHint' },
+  { value: 'hate_speech', label: 'report.hateSpeech', hint: 'report.hateSpeechHint' },
+  { value: 'sexual_content', label: 'report.sexualContent', hint: 'report.sexualContentHint' },
+  { value: 'child_safety', label: 'report.childSafety', hint: 'report.childSafetyHint' },
+  { value: 'violence', label: 'report.violence', hint: 'report.violenceHint' },
+  { value: 'impersonation', label: 'report.impersonation', hint: 'report.impersonationHint' },
+  { value: 'other', label: 'report.other', hint: 'report.otherHint' },
 ];
 
 interface Props {
@@ -70,6 +72,7 @@ export const ReportSheet = ({
   onSubmit,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [includeMessages, setIncludeMessages] = useState(false);
@@ -115,9 +118,9 @@ export const ReportSheet = ({
         >
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <Pressable onPress={handleClose} hitSlop={8} disabled={submitting}>
-              <Text style={[styles.cancel, { color: colors.primary }]}>Cancel</Text>
+              <Text style={[styles.cancel, { color: colors.primary }]}>{t('common.cancel')}</Text>
             </Pressable>
-            <Text style={[styles.title, { color: colors.text }]}>Report</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{t('report.title')}</Text>
             <Pressable
               onPress={handleSubmit}
               hitSlop={8}
@@ -132,7 +135,7 @@ export const ReportSheet = ({
                     { color: reason ? colors.danger : colors.textSecondary },
                   ]}
                 >
-                  Submit
+                  {t('report.submit')}
                 </Text>
               )}
             </Pressable>
@@ -148,12 +151,11 @@ export const ReportSheet = ({
               keyboardShouldPersistTaps="handled"
             >
               <Text style={[styles.lede, { color: colors.textSecondary }]}>
-                Tell us what {contactName} did. Reports are reviewed by a person
-                within 24 hours. {contactName} will not be told you reported them.
+                {t('report.lede', { name: contactName })}
               </Text>
 
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                REASON
+                {t('report.reason')}
               </Text>
               <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 {REASONS.map((opt, i) => {
@@ -169,10 +171,10 @@ export const ReportSheet = ({
                     >
                       <View style={styles.reasonText}>
                         <Text style={[styles.reasonLabel, { color: colors.text }]}>
-                          {opt.label}
+                          {t(opt.label)}
                         </Text>
                         <Text style={[styles.reasonHint, { color: colors.textSecondary }]}>
-                          {opt.hint}
+                          {t(opt.hint)}
                         </Text>
                       </View>
                       <Ionicons
@@ -186,12 +188,12 @@ export const ReportSheet = ({
               </View>
 
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                WHAT HAPPENED (OPTIONAL)
+                {t('report.whatHappened')}
               </Text>
               <TextInput
                 value={details}
                 onChangeText={setDetails}
-                placeholder="Add any context that would help us review this."
+                placeholder={t('report.detailsPlaceholder')}
                 placeholderTextColor={colors.textSecondary}
                 multiline
                 maxLength={2000}
@@ -208,18 +210,19 @@ export const ReportSheet = ({
               {evidenceCount > 0 && (
                 <>
                   <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                    EVIDENCE
+                    {t('report.evidence')}
                   </Text>
                   <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <View style={styles.switchRow}>
                       <View style={styles.switchText}>
                         <Text style={[styles.reasonLabel, { color: colors.text }]}>
-                          Include recent messages
+                          {t('report.includeMessages')}
                         </Text>
                         <Text style={[styles.reasonHint, { color: colors.textSecondary }]}>
-                          Sends the last {evidenceCount} message
-                          {evidenceCount === 1 ? '' : 's'} from {contactName} to our
-                          moderators — unencrypted.
+                          {t(evidenceCount === 1 ? 'report.includeMessagesHintOne' : 'report.includeMessagesHint', {
+                            count: evidenceCount,
+                            name: contactName,
+                          })}
                         </Text>
                       </View>
                       <Switch
@@ -230,11 +233,7 @@ export const ReportSheet = ({
                     </View>
                   </View>
                   <Text style={[styles.consentNote, { color: colors.textSecondary }]}>
-                    YsChat is end-to-end encrypted, so we cannot read your chats.
-                    Turning this on decrypts those messages on your device and sends
-                    copies to us so a moderator can see what was sent. Nothing else
-                    in your account becomes readable, and your report is reviewed
-                    either way.
+                    {t('report.consentNote')}
                   </Text>
                 </>
               )}
@@ -243,10 +242,10 @@ export const ReportSheet = ({
                 <View style={styles.switchRow}>
                   <View style={styles.switchText}>
                     <Text style={[styles.reasonLabel, { color: colors.text }]}>
-                      Also block {contactName}
+                      {t('report.alsoBlock', { name: contactName })}
                     </Text>
                     <Text style={[styles.reasonHint, { color: colors.textSecondary }]}>
-                      Stops their messages and calls reaching you, right away.
+                      {t('report.alsoBlockHint')}
                     </Text>
                   </View>
                   <Switch

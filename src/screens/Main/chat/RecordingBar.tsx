@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ON_PRIMARY, styles } from './styles';
+import { useTranslation } from 'react-i18next';
 
 /** Bar height at full level; actual height = scaleY × this. */
 const BAR_MAX_HEIGHT = 22;
@@ -36,7 +37,9 @@ export const RecordingBar = ({
   colors,
   formatDuration,
   cancelRec,
-}: Props) => (
+}: Props) => {
+  const { t } = useTranslation();
+  return (
   <Animated.View
     style={[
       styles.recordingBar,
@@ -85,7 +88,7 @@ export const RecordingBar = ({
 
     <View style={styles.slideHint}>
       <Ionicons name="chevron-back" size={14} color={colors.textSecondary} />
-      <Text style={[styles.slideHintText, { color: colors.textSecondary }]}>Slide</Text>
+      <Text style={[styles.slideHintText, { color: colors.textSecondary }]}>{t('chat.slideToCancel')}</Text>
     </View>
 
     <View {...recPan.panHandlers}>
@@ -94,4 +97,5 @@ export const RecordingBar = ({
       </View>
     </View>
   </Animated.View>
-);
+  );
+};

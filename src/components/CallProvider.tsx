@@ -40,6 +40,7 @@ import {
   startCallForegroundService,
   stopCallForegroundService,
 } from '../services/callForegroundService';
+import i18n from '../i18n';
 
 // How long an unanswered call rings before it auto-cancels (caller) / is
 // marked missed (callee). Matches the standard ~30s phone-app behaviour.
@@ -323,8 +324,8 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       const { granted } = await Audio.requestPermissionsAsync();
       if (!granted) {
         Alert.alert(
-          'Microphone access needed',
-          'YsChat needs the microphone to make voice calls. Please enable it in your system settings.',
+          i18n.t('calls.micNeededTitle'),
+          i18n.t('calls.micNeededBody'),
         );
       }
       return granted;
@@ -516,7 +517,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
         if (pendingOfferRef.current?.callId === data.call_id) return;
 
         // Incoming call — show banner
-        const contactName = data.caller_display_name ?? 'Unknown';
+        const contactName = data.caller_display_name ?? i18n.t('calls.unknownCaller');
         const contactPrivateNumber = data.caller_private_number ?? '';
         pendingOfferRef.current = {
           sdp: data.sdp,
@@ -697,7 +698,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       setMediaActive(true);
 
       if (!lookupResult.found || !lookupResult.user) {
-        Alert.alert('Call failed', 'This user is no longer on YsChat.');
+        Alert.alert(i18n.t('calls.callFailed'), i18n.t('calls.userGone'));
         await cleanupCall();
         return;
       }
@@ -803,10 +804,10 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
         }).catch(() => {});
       }
       Alert.alert(
-        'Call failed',
+        i18n.t('calls.callFailed'),
         err instanceof Error && err.message
           ? err.message
-          : 'Could not start the call. Please try again.',
+          : i18n.t('calls.couldNotStart'),
       );
       await cleanupCall();
     }
@@ -912,10 +913,10 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
         end_reason: 'failed',
       }).catch(() => {});
       Alert.alert(
-        'Call failed',
+        i18n.t('calls.callFailed'),
         err instanceof Error && err.message
           ? err.message
-          : 'Could not answer the call. Please try again.',
+          : i18n.t('calls.couldNotAnswer'),
       );
       await cleanupCall();
     }
@@ -1039,7 +1040,7 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (!mediaActive) return;
-    void startCallForegroundService(serviceNameRef.current || 'YsChat call');
+    void startCallForegroundService(serviceNameRef.current || i18n.t('calls.serviceName'));
     return () => {
       void stopCallForegroundService();
     };

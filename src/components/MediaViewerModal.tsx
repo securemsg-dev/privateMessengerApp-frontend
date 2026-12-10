@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { useTranslation } from 'react-i18next';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -84,6 +85,7 @@ const containSize = (w: number, h: number, W: number, H: number) => {
  * RNGH runs these callbacks on the JS thread — fine for a single image.
  */
 export const MediaViewerModal = ({ item, onClose }: Props) => {
+  const { t } = useTranslation();
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
@@ -292,7 +294,7 @@ export const MediaViewerModal = ({ item, onClose }: Props) => {
 
         {chromeVisible && (
           <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-            <Pressable onPress={onClose} hitSlop={12} style={styles.iconBtn} accessibilityLabel="Close">
+            <Pressable onPress={onClose} hitSlop={12} style={styles.iconBtn} accessibilityLabel={t('media.close')}>
               <Ionicons name="close" size={26} color="#fff" />
             </Pressable>
             <View style={styles.titleWrap}>
@@ -309,7 +311,7 @@ export const MediaViewerModal = ({ item, onClose }: Props) => {
                 disabled={!item?.uri}
                 hitSlop={12}
                 style={[styles.iconBtn, !item?.uri && { opacity: 0.4 }]}
-                accessibilityLabel="Share"
+                accessibilityLabel={t('media.share')}
               >
                 <Ionicons name="share-outline" size={24} color="#fff" />
               </Pressable>
@@ -320,7 +322,7 @@ export const MediaViewerModal = ({ item, onClose }: Props) => {
           <View style={[styles.viewOnceNote, { paddingBottom: insets.bottom + 16 }]}>
             <Ionicons name="eye-off-outline" size={16} color="#fff" />
             <Text style={styles.viewOnceNoteText}>
-              This {isVideo ? 'video' : 'photo'} disappears when you close it
+              {isVideo ? t('media.viewOnceVideoNote') : t('media.viewOncePhotoNote')}
             </Text>
           </View>
         )}

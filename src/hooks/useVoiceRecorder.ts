@@ -5,6 +5,7 @@ import { Audio } from 'expo-av';
 import { withoutAppLock } from '../utils/appLockGuard';
 import { MediaMeta } from '../services/crypto';
 import { buildWaveform, levelFromDb } from '../utils/waveform';
+import i18n from '../i18n';
 
 type RecMode = 'idle' | 'recording' | 'preview';
 type SendMediaAsset = (
@@ -93,7 +94,7 @@ export function useVoiceRecorder(
     try {
       const { status } = await withoutAppLock(() => Audio.requestPermissionsAsync());
       if (status !== 'granted') {
-        Alert.alert('Permission needed', 'Please allow microphone access in Settings.');
+        Alert.alert(i18n.t('chat.permissionNeeded'), i18n.t('chat.micPermission'));
         return;
       }
       await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
@@ -108,7 +109,7 @@ export function useVoiceRecorder(
       setRecordingDuration(0);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     } catch {
-      Alert.alert('Error', 'Could not start recording.');
+      Alert.alert(i18n.t('chat.errorTitle'), i18n.t('chat.couldNotRecord'));
     }
   };
 

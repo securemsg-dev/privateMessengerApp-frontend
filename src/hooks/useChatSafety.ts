@@ -12,6 +12,7 @@ import {
 } from '../services/api';
 import { Message } from '../store/slices/chatSlice';
 import { buildEvidence, buildReportBody } from '../utils/reportEvidence';
+import i18n from '../i18n';
 
 /**
  * Block + report state for one chat (Google Play UGC policy).
@@ -73,18 +74,18 @@ export function useChatSafety(
 
     if (isBlocked) {
       Alert.alert(
-        `Unblock ${contactName}?`,
-        'They will be able to message and call you again.',
+        i18n.t('safety.unblockTitle', { name: contactName }),
+        i18n.t('safety.unblockBody'),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: i18n.t('common.cancel'), style: 'cancel' },
           {
-            text: 'Unblock',
+            text: i18n.t('safety.unblock'),
             onPress: async () => {
               try {
                 await unblockUserApi(peerUserId);
                 setIsBlocked(false);
               } catch {
-                Alert.alert('Could not unblock', 'Please try again.');
+                Alert.alert(i18n.t('safety.couldNotUnblock'), i18n.t('common.tryAgain'));
               }
             },
           },
@@ -94,19 +95,19 @@ export function useChatSafety(
     }
 
     Alert.alert(
-      `Block ${contactName}?`,
-      `They will no longer be able to message or call you. ${contactName} will not be told.`,
+      i18n.t('safety.blockTitle', { name: contactName }),
+      i18n.t('safety.blockBody', { name: contactName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('common.cancel'), style: 'cancel' },
         {
-          text: 'Block',
+          text: i18n.t('safety.block'),
           style: 'destructive',
           onPress: async () => {
             try {
               await blockUserApi(peerUserId);
               setIsBlocked(true);
             } catch {
-              Alert.alert('Could not block', 'Please try again.');
+              Alert.alert(i18n.t('safety.couldNotBlock'), i18n.t('common.tryAgain'));
             }
           },
         },
@@ -152,13 +153,13 @@ export function useChatSafety(
 
         setReportOpen(false);
         Alert.alert(
-          'Report sent',
-          'Thanks — our team reviews reports within 24 hours. You will not be contacted unless we need more information.',
+          i18n.t('safety.reportSentTitle'),
+          i18n.t('safety.reportSentBody'),
         );
       } catch {
         Alert.alert(
-          'Could not send report',
-          'Please check your connection and try again.',
+          i18n.t('safety.reportFailedTitle'),
+          i18n.t('safety.reportFailedBody'),
         );
       } finally {
         setSubmitting(false);

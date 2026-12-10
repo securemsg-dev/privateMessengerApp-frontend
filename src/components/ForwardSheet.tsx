@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { useTheme } from '../theme/ThemeContext';
 import { RootState } from '../store';
 import { Conversation } from '../store/slices/chatSlice';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   visible: boolean;
@@ -34,6 +35,7 @@ const getInitials = (name: string) =>
 
 export const ForwardSheet = ({ visible, excludeIds, onClose, onPick }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const conversations = useSelector((s: RootState) => s.chat.conversations);
   const exclude = new Set(excludeIds ?? []);
 
@@ -63,9 +65,9 @@ export const ForwardSheet = ({ visible, excludeIds, onClose, onPick }: Props) =>
         >
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Text style={[styles.cancel, { color: colors.primary }]}>Cancel</Text>
+              <Text style={[styles.cancel, { color: colors.primary }]}>{t('common.cancel')}</Text>
             </Pressable>
-            <Text style={[styles.title, { color: colors.text }]}>Forward to</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{t('chat.forwardTo')}</Text>
             <View style={{ width: 56 }} />
           </View>
 
@@ -113,7 +115,7 @@ export const ForwardSheet = ({ visible, excludeIds, onClose, onPick }: Props) =>
               <View style={styles.emptyWrap}>
                 <Ionicons name="people-outline" size={36} color={colors.textSecondary} />
                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                  No other conversations available to forward to.
+                  {t('chat.forwardEmpty')}
                 </Text>
               </View>
             }

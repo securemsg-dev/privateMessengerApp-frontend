@@ -10,6 +10,7 @@ import {
 import { ReplyContext } from '../components/QuoteBar';
 import { Outbox } from '../services/outbox';
 import { encryptionErrorText } from '../services/conversationCrypto';
+import i18n from '../i18n';
 
 export function useTextSender(
   conversationId: string,
@@ -74,7 +75,7 @@ export function useTextSender(
         } catch (err) {
           if (__DEV__) console.warn('[crypto] encrypt failed; not sending:', err);
           dispatch(updateMessageStatus({ id: localId, status: 'failed' }));
-          Alert.alert('Message not sent', encryptionErrorText(err, !!outbox?.isGroup()));
+          Alert.alert(i18n.t('chat.messageNotSent'), encryptionErrorText(err, !!outbox?.isGroup()));
         }
       })();
     }

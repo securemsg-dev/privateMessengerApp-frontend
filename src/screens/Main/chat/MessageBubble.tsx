@@ -16,6 +16,8 @@ import { formatDuration } from '../../../utils/waveform';
 import { MEDIA_BUBBLE_WIDTH, ON_PRIMARY, styles } from './styles';
 import { VoiceMessageBubble } from './VoiceMessageBubble';
 import { TranslationBlock } from './TranslationBlock';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 
 interface Colors {
   text: string;
@@ -57,11 +59,11 @@ const STATUS_UI: Record<
   Message['status'],
   { icon: React.ComponentProps<typeof Ionicons>['name']; label: string }
 > = {
-  sending: { icon: 'time-outline', label: 'Sending…' },
-  sent: { icon: 'checkmark', label: 'Sent' },
-  delivered: { icon: 'checkmark-done', label: 'Delivered' },
-  read: { icon: 'checkmark-done', label: 'Read' },
-  failed: { icon: 'alert-circle-outline', label: 'Not sent' },
+  sending: { icon: 'time-outline', label: 'chat.statusSending' },
+  sent: { icon: 'checkmark', label: 'chat.statusSent' },
+  delivered: { icon: 'checkmark-done', label: 'chat.statusDelivered' },
+  read: { icon: 'checkmark-done', label: 'chat.statusRead' },
+  failed: { icon: 'alert-circle-outline', label: 'chat.statusNotSent' },
 };
 
 const formatBubbleTime = (iso: string) =>
@@ -86,13 +88,16 @@ export const senderColor = (id: string) => {
   return SENDER_COLORS[Math.abs(h) % SENDER_COLORS.length];
 };
 
-const DaySeparator = ({ label, colors }: { label: string; colors: Colors }) => (
-  <View style={styles.dayWrap}>
-    <Text style={[styles.dayLabel, { color: colors.textSecondary }]}>
-      {label}  ·  END-TO-END ENCRYPTED
-    </Text>
-  </View>
-);
+const DaySeparator = ({ label, colors }: { label: string; colors: Colors }) => {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.dayWrap}>
+      <Text style={[styles.dayLabel, { color: colors.textSecondary }]}>
+        {t('chat.daySeparator', { day: label })}
+      </Text>
+    </View>
+  );
+};
 
 export const MessageBubble = React.memo(
   ({
@@ -111,6 +116,7 @@ export const MessageBubble = React.memo(
     onRetry,
     onOpenViewOnce,
   }: Props) => {
+    const { t } = useTranslation();
     const bubbleColor = isMine ? colors.primary : colors.surface;
     const textColor = isMine ? ON_PRIMARY : colors.text;
 
@@ -124,10 +130,10 @@ export const MessageBubble = React.memo(
       if (!showDay) return null;
       const d = new Date(item.timestamp);
       const now = new Date();
-      if (sameDay(item.timestamp, now.toISOString())) return 'TODAY';
+      if (sameDay(item.timestamp, now.toISOString())) return t('chat.today');
       const yesterday = new Date(now.getTime() - 86400000);
-      if (sameDay(item.timestamp, yesterday.toISOString())) return 'YESTERDAY';
-      return d.toLocaleDateString([], { month: 'short', day: 'numeric' }).toUpperCase();
+      if (sameDay(item.timestamp, yesterday.toISOString())) return t('chat.yesterday');
+      return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' }).toUpperCase();
     })();
 
     const replyPreview =
@@ -152,7 +158,7 @@ export const MessageBubble = React.memo(
               { color: isMine ? 'rgba(255,255,255,0.75)' : colors.textSecondary },
             ]}
           >
-            🗑  {wipedByMe ? 'You deleted this message' : 'This message was deleted'}
+            🗑  {wipedByMe ? t('chat.youDeletedMessage') : t('chat.messageWasDeleted')}
           </Text>
         );
       }
@@ -166,8 +172,8 @@ export const MessageBubble = React.memo(
         const hint = opened
           ? null
           : !isMine && item.mediaEnvelope
-          ? 'Tap to view once'
-          : 'View once';
+          ? t('chat.tapToViewOnce')
+          : t('chat.viewOnce');
         return (
           <View style={styles.viewOnceRow}>
             <View
@@ -180,7 +186,7 @@ export const MessageBubble = React.memo(
             </View>
             <View>
               <Text style={[styles.bubbleText, { color: tone, fontWeight: '600' }]}>
-                {opened ? 'Opened' : item.type === 'video' ? 'Video' : 'Photo'}
+                {opened ? t('chat.opened') : item.type === 'video' ? t('chat.video') : t('chat.photo')}
               </Text>
               {hint && <Text style={[styles.viewOnceHint, { color: dim }]}>{hint}</Text>}
             </View>
@@ -249,7 +255,7 @@ export const MessageBubble = React.memo(
       }
       if (item.type === 'document') {
         const filename = item.mediaUri
-          ? decodeURIComponent(item.mediaUri.split('/').pop() ?? 'Document')
+          ? decodeURIComponent(item.mediaUri.split('/').pop() ?? t('chat.document'))
           : item.content;
         const isLoading = !item.mediaUri && !!item.mediaEnvelope;
         const handleOpenDoc = async () => {
@@ -300,7 +306,7 @@ export const MessageBubble = React.memo(
                   { color: isMine ? 'rgba(255,255,255,0.7)' : colors.textSecondary },
                 ]}
               >
-                {isLoading ? 'Downloading…' : item.mediaUri ? 'Tap to open' : 'Unavailable'}
+                {isLoading ? t('chat.downloading') : item.mediaUri ? t('chat.tapToOpen') : t('chat.unavailable')}
               </Text>
             </View>
           </TouchableOpacity>
@@ -349,7 +355,7 @@ export const MessageBubble = React.memo(
             numberOfLines={1}
             style={[styles.senderLabel, { color: senderColor(item.senderId) }]}
           >
-            {item.senderName || 'Member'}
+            {item.senderName || t('chat.member')}
           </Text>
         )}
         <SwipeableMessage isSent={isMine} onReply={() => onReply(item)}>
@@ -402,9 +408,9 @@ export const MessageBubble = React.memo(
                   ]}
                 >
                   {replyPreview.senderId === senderId
-                    ? 'You'
+                    ? t('chat.you')
                     : isGroup
-                    ? replyPreview.senderName || 'Member'
+                    ? replyPreview.senderName || t('chat.member')
                     : contactName}
                 </Text>
                 <Text
@@ -415,13 +421,13 @@ export const MessageBubble = React.memo(
                   ]}
                 >
                   {replyPreview.type === 'voice'
-                    ? '🎤 Voice message'
+                    ? t('preview.voice')
                     : replyPreview.type === 'image'
-                    ? '📷 Photo'
+                    ? t('preview.photo')
                     : replyPreview.type === 'video'
-                    ? '🎥 Video'
+                    ? t('preview.video')
                     : replyPreview.type === 'document'
-                    ? '📎 Document'
+                    ? t('preview.document')
                     : replyPreview.content}
                 </Text>
               </View>
@@ -483,12 +489,12 @@ export const MessageBubble = React.memo(
               onPress={() => onRetry(item)}
               hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
               accessibilityRole="button"
-              accessibilityLabel="Message not sent. Tap to retry."
+              accessibilityLabel={t('chat.notSentA11y')}
               style={styles.statusRow}
             >
               <Ionicons name={statusUi.icon} size={13} color={statusColor} />
               <Text style={[styles.metaText, { color: statusColor }]}>
-                Not sent · Tap to retry
+                {t('chat.notSentRetry')}
               </Text>
             </TouchableOpacity>
           ) : (
@@ -497,7 +503,7 @@ export const MessageBubble = React.memo(
               accessible
               accessibilityLabel={
                 showStatus
-                  ? `${formatBubbleTime(item.timestamp)}, ${statusUi.label}`
+                  ? `${formatBubbleTime(item.timestamp)}, ${t(statusUi.label)}`
                   : formatBubbleTime(item.timestamp)
               }
             >
@@ -507,7 +513,7 @@ export const MessageBubble = React.memo(
               {showStatus && (
                 <>
                   <Ionicons name={statusUi.icon} size={13} color={statusColor} />
-                  <Text style={[styles.metaText, { color: statusColor }]}>{statusUi.label}</Text>
+                  <Text style={[styles.metaText, { color: statusColor }]}>{t(statusUi.label)}</Text>
                 </>
               )}
             </View>

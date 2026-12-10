@@ -22,6 +22,7 @@ import { getNotificationsEnabledFlag, registerPushToken } from '../services/push
 import { loadSettingsThunk } from '../store/slices/settingsSlice';
 import { useMessageNotifications } from '../hooks/useMessageNotifications';
 import * as Notifications from 'expo-notifications';
+import i18n from '../i18n';
 
 // Show notifications when app is foregrounded (banner + sound).
 Notifications.setNotificationHandler({
@@ -120,7 +121,7 @@ export const RootNavigator = () => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as Record<string, unknown>;
       const conversationId = typeof data?.conversation_id === 'string' ? data.conversation_id : '';
-      const contactName = typeof data?.contact_name === 'string' ? data.contact_name : 'Chat';
+      const contactName = typeof data?.contact_name === 'string' ? data.contact_name : i18n.t('chat.defaultTitle');
       const contactPrivateNumber =
         typeof data?.contact_private_number === 'string' ? data.contact_private_number : '';
       // Group pushes carry is_group; the chat screen fetches the member list.

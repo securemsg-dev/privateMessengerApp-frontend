@@ -22,6 +22,7 @@ import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../theme/ThemeContext';
 import { CallMode } from './CallProvider';
+import { useTranslation } from 'react-i18next';
 
 const ON_PRIMARY = '#ffffff';
 const DECLINE_BG = '#dc3545';
@@ -58,6 +59,7 @@ export const ActiveCallBar = ({
   onEnd,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [seconds, setSeconds] = useState(0);
   const slideY = useRef(new Animated.Value(-ACTIVE_CALL_BAR_HEIGHT)).current;
 
@@ -87,8 +89,8 @@ export const ActiveCallBar = ({
     mode === 'connected'
       ? formatDuration(seconds)
       : mode === 'connecting'
-      ? 'Connecting…'
-      : 'Calling…';
+      ? t('calls.connecting')
+      : t('calls.calling');
 
   return (
     <Animated.View
@@ -97,7 +99,7 @@ export const ActiveCallBar = ({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Return to call with ${contactName}`}
+        accessibilityLabel={t('calls.returnToCallA11y', { name: contactName })}
         onPress={() => {
           Haptics.selectionAsync().catch(() => {});
           onRestore();
@@ -131,11 +133,11 @@ export const ActiveCallBar = ({
 
           <View style={{ flex: 1 }} />
 
-          <Text style={styles.tapHint}>Tap to return</Text>
+          <Text style={styles.tapHint}>{t('calls.tapToReturn')}</Text>
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="End call"
+            accessibilityLabel={t('calls.endCall')}
             hitSlop={8}
             onPress={(e) => {
               e.stopPropagation();

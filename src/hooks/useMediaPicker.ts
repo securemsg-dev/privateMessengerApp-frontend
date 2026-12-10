@@ -9,6 +9,7 @@ import {
   prepareVideo,
   VideoTooLargeError,
 } from '../services/mediaPrep';
+import i18n from '../i18n';
 
 type SendMediaAsset = (
   uri: string,
@@ -35,8 +36,8 @@ export function useMediaPicker(
         if (err instanceof VideoTooLargeError) {
           const mb = (n: number) => Math.round(n / (1024 * 1024));
           Alert.alert(
-            'Video too large',
-            `Videos can be up to ${mb(MAX_VIDEO_BYTES)} MB (this one is ${mb(err.sizeBytes)} MB). Try a shorter clip.`,
+            i18n.t('chat.videoTooLargeTitle'),
+            i18n.t('chat.videoTooLargeBody', { max: mb(MAX_VIDEO_BYTES), size: mb(err.sizeBytes) }),
           );
           return;
         }
@@ -87,7 +88,7 @@ export function useMediaPicker(
     const result = await withoutAppLock(async () => {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission needed', 'Please allow camera access in Settings.');
+        Alert.alert(i18n.t('chat.permissionNeeded'), i18n.t('chat.cameraPermission'));
         return null;
       }
       return ImagePicker.launchCameraAsync({

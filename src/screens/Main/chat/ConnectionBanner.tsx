@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ConnectionState } from '../../../services/socket';
 import { styles } from './styles';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   state: ConnectionState;
@@ -17,6 +18,7 @@ const SHOW_AFTER_MS = 2000;
  * Messages typed meanwhile stay queued ("Sending…") and go out on reconnect.
  */
 export const ConnectionBanner = ({ state, colors }: Props) => {
+  const { t } = useTranslation();
   const offline = state !== 'open';
   const [visible, setVisible] = useState(false);
 
@@ -38,7 +40,7 @@ export const ConnectionBanner = ({ state, colors }: Props) => {
     >
       <Ionicons name="cloud-offline-outline" size={14} color={colors.textSecondary} />
       <Text style={[styles.connectionBannerText, { color: colors.textSecondary }]}>
-        Reconnecting… messages will send when you're back online
+        {t('chat.reconnecting')}
       </Text>
     </View>
   );

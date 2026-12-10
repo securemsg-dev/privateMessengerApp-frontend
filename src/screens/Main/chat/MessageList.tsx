@@ -5,6 +5,7 @@ import { Message } from '../../../store/slices/chatSlice';
 import { BubbleRect } from '../../../components/MessageActionSheet';
 import { MessageBubble } from './MessageBubble';
 import { styles } from './styles';
+import { useTranslation } from 'react-i18next';
 
 interface Colors {
   text: string;
@@ -36,7 +37,9 @@ interface Props {
   loadingOlder?: boolean;
 }
 
-const InfoCard = ({ colors }: { colors: Colors }) => (
+const InfoCard = ({ colors }: { colors: Colors }) => {
+  const { t } = useTranslation();
+  return (
   <View
     style={[
       styles.infoCard,
@@ -45,11 +48,11 @@ const InfoCard = ({ colors }: { colors: Colors }) => (
   >
     <Ionicons name="document-text-outline" size={32} color={colors.primary} />
     <Text style={[styles.infoCardText, { color: colors.text }]}>
-      This is your personal space. Text yourself, send to-dos, files, and links. Everything is
-      kept locally on your device.
+      {t('chat.selfChatIntro')}
     </Text>
   </View>
-);
+  );
+};
 
 export const MessageList = ({
   messages,

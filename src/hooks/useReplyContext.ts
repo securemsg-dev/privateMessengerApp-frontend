@@ -2,6 +2,7 @@ import { RefObject, useCallback, useState } from 'react';
 import { TextInput } from 'react-native';
 import { ReplyContext } from '../components/QuoteBar';
 import { Message } from '../store/slices/chatSlice';
+import i18n from '../i18n';
 
 export function useReplyContext(
   messages: Message[],
@@ -16,8 +17,8 @@ export function useReplyContext(
     (m: Message) => {
       const senderName =
         m.senderId === senderId
-          ? displayName || 'yourself'
-          : m.senderName || contactName || 'them';
+          ? displayName || i18n.t('chat.replyYourself')
+          : m.senderName || contactName || i18n.t('chat.replyThem');
       setReplyTo({
         senderName,
         preview: m.content,

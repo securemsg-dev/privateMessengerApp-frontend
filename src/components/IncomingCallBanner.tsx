@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const ON_PRIMARY = '#ffffff';
@@ -51,6 +52,7 @@ export const IncomingCallBanner = ({
   onExpand,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const slideY = useRef(new Animated.Value(-(BANNER_HEIGHT + TOP_INSET))).current;
 
   useEffect(() => {
@@ -92,7 +94,7 @@ export const IncomingCallBanner = ({
 
           {/* Name + label */}
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>INCOMING PRIVATE CALL</Text>
+            <Text style={styles.label}>{t('calls.incomingPrivateCall')}</Text>
             <Text style={styles.name} numberOfLines={1}>
               {contactName}
             </Text>

@@ -4,6 +4,7 @@ import type { MessageType } from '../store/slices/chatSlice';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 export interface ReplyContext {
   senderName: string;
@@ -21,17 +22,18 @@ const PREVIEW_MAX = 80;
 
 export const QuoteBar = ({ replyTo, onDismiss }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   if (!replyTo) return null;
 
   const previewText =
     replyTo.type === 'image'
-      ? 'Photo'
+      ? t('chat.photo')
       : replyTo.type === 'video'
-      ? 'Video'
+      ? t('chat.video')
       : replyTo.type === 'voice'
-      ? 'Voice message'
+      ? t('chat.voiceMessage')
       : replyTo.type === 'document'
-      ? 'Document'
+      ? t('chat.document')
       : replyTo.preview.slice(0, PREVIEW_MAX);
 
   const renderThumb = () => {
@@ -68,7 +70,7 @@ export const QuoteBar = ({ replyTo, onDismiss }: Props) => {
       {renderThumb()}
       <View style={{ flex: 1 }}>
         <Text style={[styles.label, { color: colors.primary }]}>
-          Replying to {replyTo.senderName}
+          {t('chat.replyingTo', { name: replyTo.senderName })}
         </Text>
         <Text
           style={[styles.preview, { color: colors.textSecondary }]}

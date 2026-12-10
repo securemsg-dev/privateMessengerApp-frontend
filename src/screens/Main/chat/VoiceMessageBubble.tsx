@@ -7,6 +7,7 @@ import { useVoicePlaybackState } from '../../../hooks/useVoicePlayback';
 import { voicePlayer } from '../../../services/voicePlayer';
 import { WAVEFORM_MAX, fallbackWaveform, formatDuration } from '../../../utils/waveform';
 import { ON_PRIMARY, styles } from './styles';
+import { useTranslation } from 'react-i18next';
 
 interface Colors {
   textSecondary: string;
@@ -30,6 +31,7 @@ const BAR_MAX = 24;
  * played portion highlighted, elapsed/total time, and tap-to-seek on the bars.
  */
 export const VoiceMessageBubble = ({ item, isMine, colors, onLongPress }: Props) => {
+  const { t } = useTranslation();
   const meta = mediaMetaOf(item);
   const playback = useVoicePlaybackState(item.id);
   const [barsWidth, setBarsWidth] = useState(0);
@@ -55,7 +57,7 @@ export const VoiceMessageBubble = ({ item, isMine, colors, onLongPress }: Props)
     ? formatDuration(playback.positionMs)
     : totalMs > 0
     ? formatDuration(totalMs)
-    : 'Voice';
+    : t('chat.voice');
 
   const handleToggle = () => {
     if (uri) void voicePlayer.toggle(item.id, uri);
@@ -77,7 +79,7 @@ export const VoiceMessageBubble = ({ item, isMine, colors, onLongPress }: Props)
         disabled={loading}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={playback.isPlaying ? 'Pause voice message' : 'Play voice message'}
+        accessibilityLabel={playback.isPlaying ? t('chat.pauseVoice') : t('chat.playVoice')}
         style={[
           styles.voicePlayBtn,
           { backgroundColor: isMine ? 'rgba(255,255,255,0.25)' : colors.primary + '22' },
