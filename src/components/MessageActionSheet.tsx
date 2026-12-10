@@ -11,11 +11,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '../theme/ThemeContext';
 import { Message, mediaMetaOf } from '../store/slices/chatSlice';
 import { voicePreviewText } from '../utils/waveform';
 import { bubbleSize } from '../utils/mediaSize';
+import type { TranslateMenuItem } from '../hooks/useMessageTranslation';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 const ON_PRIMARY = '#ffffff';
@@ -45,7 +47,16 @@ interface Props {
   /** Groups: report / block whoever sent this (shown on others' messages). */
   onReportSender?: () => void;
   onBlockSender?: () => void;
+  /** Translate / Show original / Show translation (others' text messages only). */
+  translateItem?: TranslateMenuItem;
+  onTranslate?: () => void;
 }
+
+const TRANSLATE_LABEL_KEYS = {
+  translate: 'translate.menuTranslate',
+  showOriginal: 'translate.showOriginal',
+  showTranslation: 'translate.showTranslation',
+} as const;
 
 interface MenuItemProps {
   icon: string;
@@ -70,8 +81,11 @@ export const MessageActionSheet = ({
   onMoreReactions,
   onReportSender,
   onBlockSender,
+  translateItem,
+  onTranslate,
 }: Props) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const opacity = useRef(new Animated.Value(0)).current;
   const bubbleScale = useRef(new Animated.Value(1)).current;
   const reactionScale = useRef(new Animated.Value(0.6)).current;
@@ -158,6 +172,8 @@ export const MessageActionSheet = ({
 
   const renderMenuItem = ({ icon, label, onPress, destructive }: MenuItemProps) => (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={({ pressed }) => [
         styles.menuRow,
         pressed && { backgroundColor: colors.surface },
@@ -299,6 +315,12 @@ export const MessageActionSheet = ({
           {renderMenuItem({ icon: 'arrow-undo-outline', label: 'Reply', onPress: onReply })}
           {isText &&
             renderMenuItem({ icon: 'copy-outline', label: 'Copy text', onPress: onCopy })}
+          {translateItem && onTranslate &&
+            renderMenuItem({
+              icon: 'language-outline',
+              label: t(TRANSLATE_LABEL_KEYS[translateItem]),
+              onPress: onTranslate,
+            })}
           {renderMenuItem({
             icon: 'arrow-redo-outline',
             label: 'Forward',

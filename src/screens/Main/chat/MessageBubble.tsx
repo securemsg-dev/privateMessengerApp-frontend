@@ -15,6 +15,7 @@ import { bubbleSize } from '../../../utils/mediaSize';
 import { formatDuration } from '../../../utils/waveform';
 import { MEDIA_BUBBLE_WIDTH, ON_PRIMARY, styles } from './styles';
 import { VoiceMessageBubble } from './VoiceMessageBubble';
+import { TranslationBlock } from './TranslationBlock';
 
 interface Colors {
   text: string;
@@ -426,6 +427,9 @@ export const MessageBubble = React.memo(
               </View>
             )}
             {renderContent()}
+            {!isMine && item.type === 'text' && !item.deletedAt && (
+              <TranslationBlock messageId={item.id} colors={colors} onLongPress={handleLongPress} />
+            )}
           </Pressable>
         </SwipeableMessage>
 

@@ -21,6 +21,7 @@ import {
 
 import { cacheGet, cacheSet, CACHE_KEYS } from '../../services/cache';
 import {
+  downloadModels,
   hasTranslatableText,
   identifyLanguage,
   isSupportedLanguage,
@@ -69,6 +70,8 @@ export interface TranslationState {
   pending: Record<string, true>;
   /** Why the last attempt failed. 'model_missing' is never stored — the UI asks to download instead. */
   errors: Record<string, TranslationErrorCode>;
+  /** Language packs being downloaded to translate this message (inline spinner). */
+  downloading: Record<string, LangCode[]>;
 }
 
 /** Why translateMessageThunk stopped, with what the UI needs to react. */
@@ -84,6 +87,7 @@ const initialState: TranslationState = {
   byMessageId: {},
   pending: {},
   errors: {},
+  downloading: {},
 };
 
 type WithTranslation = { translation: TranslationState };
@@ -178,6 +182,17 @@ export const translateMessageThunk = createAsyncThunk<
 );
 
 /**
+ * Download the language packs a message needs, after the user agreed
+ * (translateMessageThunk rejected with 'model_missing').
+ */
+export const downloadLanguagesThunk = createAsyncThunk<
+  void,
+  { messageId: string; langs: LangCode[] }
+>('translation/downloadLanguages', async ({ langs }) => {
+  await downloadModels(langs, { wifiOnly: false });
+});
+
+/**
  * Load a conversation's saved translations (call when the chat opens).
  * Translations of messages already known to be deleted are dropped, on disk too.
  */
@@ -220,6 +235,7 @@ function forget(state: TranslationState, messageId: string) {
   delete state.byMessageId[messageId];
   delete state.pending[messageId];
   delete state.errors[messageId];
+  delete state.downloading[messageId];
 }
 
 function forgetDeleted(state: TranslationState, messages: Message[]) {
@@ -273,6 +289,15 @@ const translationSlice = createSlice({
         delete state.pending[id];
         const code = action.payload?.code ?? 'failed';
         if (code !== 'model_missing') state.errors[id] = code;
+      })
+      .addCase(downloadLanguagesThunk.pending, (state, action) => {
+        state.downloading[action.meta.arg.messageId] = action.meta.arg.langs;
+      })
+      .addCase(downloadLanguagesThunk.fulfilled, (state, action) => {
+        delete state.downloading[action.meta.arg.messageId];
+      })
+      .addCase(downloadLanguagesThunk.rejected, (state, action) => {
+        delete state.downloading[action.meta.arg.messageId];
       })
       .addCase(hydrateTranslationsThunk.fulfilled, (state, action) => {
         const { conversationId, saved } = action.payload;

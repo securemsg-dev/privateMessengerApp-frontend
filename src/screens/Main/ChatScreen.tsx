@@ -62,6 +62,7 @@ import { useTextSender } from '../../hooks/useTextSender';
 import { useMediaPicker } from '../../hooks/useMediaPicker';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
 import { useMessageActions } from '../../hooks/useMessageActions';
+import { useMessageTranslation } from '../../hooks/useMessageTranslation';
 import { useChatSafety } from '../../hooks/useChatSafety';
 import { useMemberSafety } from '../../hooks/useMemberSafety';
 
@@ -308,6 +309,10 @@ export const ChatScreen = () => {
   );
   const recorder = useVoiceRecorder(sendMediaAsset, closeTray);
   const actions = useMessageActions(dispatch, senderId, socketRef);
+  const translation = useMessageTranslation(
+    actions.actionSheet?.message ?? null,
+    actions.actionSheet?.isSent ?? false,
+  );
   const safety = useChatSafety(
     contactPrivateNumber, contactName, conversationId, isSelfChat || isGroup, messages, senderId,
   );
@@ -516,6 +521,8 @@ export const ChatScreen = () => {
         onDismiss={actions.closeActionSheet}
         onReply={() => actions.actionSheet && handleReply(actions.actionSheet.message)}
         onCopy={() => actions.actionSheet && actions.handleCopyText(actions.actionSheet.message)}
+        translateItem={translation.menuItem}
+        onTranslate={() => actions.actionSheet && translation.run(actions.actionSheet.message)}
         onForward={() => actions.actionSheet && actions.handleForward(actions.actionSheet.message)}
         onStar={() => actions.actionSheet && actions.handleStar(actions.actionSheet.message)}
         onDelete={() => actions.actionSheet && actions.handleDelete(actions.actionSheet.message)}

@@ -134,6 +134,9 @@ export function isSupportedLanguage(code: LangCode): boolean {
 }
 
 /** False in builds without the native module (Expo Go, web, older dev clients). */
+/** Rough download size of one language pack (ML Kit gives no exact figure). */
+export const APPROX_PACK_MB = 30;
+
 export function isTranslationAvailable(): boolean {
   return MlkitTranslate !== null;
 }

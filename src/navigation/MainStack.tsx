@@ -11,6 +11,8 @@ import { ChangePasswordScreen } from '../screens/Main/ChangePasswordScreen';
 import { BlockedUsersScreen } from '../screens/Main/BlockedUsersScreen';
 import { ContactInfoScreen } from '../screens/Main/ContactInfoScreen';
 import { SharedMediaScreen } from '../screens/Main/SharedMediaScreen';
+import { TranslateToScreen } from '../screens/Main/TranslateToScreen';
+import { DownloadedLanguagesScreen } from '../screens/Main/DownloadedLanguagesScreen';
 
 export type MainStackParamList = {
   MainTabs: undefined;
@@ -25,6 +27,10 @@ export type MainStackParamList = {
   ContactInfo: { conversationId: string; contactName: string; contactPrivateNumber: string };
   /** Photos, videos, files, voice and links shared in a chat. */
   SharedMedia: { conversationId: string; title: string };
+  /** Settings → Translate messages to. */
+  TranslateTo: undefined;
+  /** Settings → Downloaded languages (translation packs). */
+  DownloadedLanguages: undefined;
   ChatScreen: {
     conversationId: string;
     contactName: string;
@@ -56,6 +62,8 @@ export const MainStack = () => {
       <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
       <Stack.Screen name="ContactInfo" component={ContactInfoScreen} />
       <Stack.Screen name="SharedMedia" component={SharedMediaScreen} />
+      <Stack.Screen name="TranslateTo" component={TranslateToScreen} />
+      <Stack.Screen name="DownloadedLanguages" component={DownloadedLanguagesScreen} />
     </Stack.Navigator>
   );
 };

@@ -330,7 +330,12 @@ describe('sign-out', () => {
     store.dispatch(forceLogout());
     await flush();
 
-    expect(store.getState().translation).toEqual({ byMessageId: {}, pending: {}, errors: {} });
+    expect(store.getState().translation).toEqual({
+      byMessageId: {},
+      pending: {},
+      errors: {},
+      downloading: {},
+    });
     expect(cacheSet).not.toHaveBeenCalled();
   });
 
