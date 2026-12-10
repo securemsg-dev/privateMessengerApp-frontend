@@ -26,7 +26,9 @@ export const NOTIFICATIONS_PREF_KEY = 'pref_notifications';
 export const LANGUAGE_PREF_KEY = 'pref_language';
 export const TRANSLATE_TO_PREF_KEY = 'pref_translate_to';
 
-export type Language = 'en' | 'zh';
+export type Language = 'en' | 'zh' | 'ms';
+
+const LANGUAGES: readonly Language[] = ['en', 'zh', 'ms'];
 
 interface SettingsState {
   notificationsEnabled: boolean;
@@ -55,7 +57,7 @@ export const loadSettingsThunk = createAsyncThunk<SettingsState, void>(
       SecureStore.getItemAsync(TRANSLATE_TO_PREF_KEY),
     ]);
     const notificationsEnabled = notifPref !== '0';
-    const language: Language = langPref === 'zh' ? 'zh' : 'en';
+    const language: Language = LANGUAGES.find((l) => l === langPref) ?? 'en';
     const picked = translatePref ? normalizeLanguageTag(translatePref) : null;
     const translateTo = picked && isSupportedLanguage(picked) ? picked : null;
     setNotificationsEnabledFlag(notificationsEnabled);

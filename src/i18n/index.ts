@@ -1,8 +1,8 @@
 /**
  * i18n/index.ts
  * ──────────────
- * App-wide i18next instance (English + Simplified Chinese; Bahasa Melayu
- * so far only for translation, the rest falls back to English).
+ * App-wide i18next instance (English, Simplified Chinese, Bahasa Melayu).
+ * Every key exists in all three locale files (see __tests__/locales.test.ts).
  * The real language is applied asynchronously by loadSettingsThunk from the
  * persisted preference; 'en' here is just the pre-hydration default.
  * Import for side effects once in App.tsx before any screen renders.

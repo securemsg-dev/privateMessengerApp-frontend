@@ -39,6 +39,7 @@ const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'English' },
+  { code: 'ms', label: 'Bahasa Melayu' },
   { code: 'zh', label: '简体中文' },
 ];
 
