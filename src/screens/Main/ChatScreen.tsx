@@ -72,6 +72,7 @@ import { ChatComposer } from './chat/ChatComposer';
 import { RecordingBar } from './chat/RecordingBar';
 import { PreviewBar } from './chat/PreviewBar';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type ChatScreenParams = {
   ChatScreen: {
@@ -86,6 +87,7 @@ type ChatScreenParams = {
 
 export const ChatScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<ChatScreenParams, 'ChatScreen'>>();
   const dispatch = useDispatch<AppDispatch>();
@@ -121,13 +123,13 @@ export const ChatScreen = () => {
   const chatTitle = isGroup ? conv?.contactName || contactName : shownContactName;
 
   const senderId = userId || privateNumber || 'local';
-  const firstName = isGroup ? chatTitle : (contactName || '').split(' ')[0] || 'there';
+  const firstName = isGroup ? chatTitle : (contactName || '').split(' ')[0] || t('chat.there');
 
   const { startOutgoingCall } = useCall();
   const handleCallPress = () => {
     if (isSelfChat) return;
     if (isGroup) {
-      Alert.alert('Group call', 'Group calling — to be continued.');
+      Alert.alert(t('chat.groupCallTitle'), t('chat.groupCallBody'));
       return;
     }
     void startOutgoingCall({ name: contactName, number: contactPrivateNumber, conversationId });
@@ -164,7 +166,7 @@ export const ChatScreen = () => {
   const handleOpenMedia = (m: Message) => {
     const base = {
       key: m.id,
-      title: m.senderId === senderId ? 'You' : m.senderName || contactName,
+      title: m.senderId === senderId ? t('chat.you') : m.senderName || contactName,
       timestamp: m.timestamp,
       mime: m.mediaEnvelope?.mime,
     };
@@ -188,7 +190,7 @@ export const ChatScreen = () => {
       })
       .catch(() => {
         setViewerItem((cur) =>
-          cur?.key === m.id ? { ...cur, error: 'Could not load this video. Try again later.' } : cur,
+          cur?.key === m.id ? { ...cur, error: t('media.videoLoadFailed') } : cur,
         );
       });
   };
@@ -213,7 +215,7 @@ export const ChatScreen = () => {
     } catch {
       await discardLocalMedia(localUri);
       setOpeningViewOnce(false);
-      Alert.alert("Couldn't open", 'Check your connection and try again.');
+      Alert.alert(t('chat.couldNotOpen'), t('contacts.checkConnection'));
       return;
     }
     dispatch(markViewOnceOpened({ messageId: m.id, timestamp: new Date().toISOString() }));
@@ -265,7 +267,7 @@ export const ChatScreen = () => {
   const { socketRef, senderIdRef, ackedReadRef, connectionState } = useChatSocket(
     conversationId, isSelfChat, senderId, cryptoRef, outboxRef, dispatch, hydrateMediaFor,
     () => {
-      Alert.alert("You're no longer in this group", 'You were removed or the group was deleted.');
+      Alert.alert(t('chat.removedFromGroupTitle'), t('chat.removedFromGroupBody'));
       navigation.goBack();
     },
   );
@@ -318,7 +320,7 @@ export const ChatScreen = () => {
   );
   // Groups: report / block an individual member.
   const memberSafety = useMemberSafety(conversationId, messages, senderId);
-  const targetOf = (m: Message) => ({ userId: m.senderId, name: m.senderName || 'this member' });
+  const targetOf = (m: Message) => ({ userId: m.senderId, name: m.senderName || t('chat.thisMember') });
 
   // Load message history once we can decrypt it: the peer key (1:1) or the
   // member list (groups). Member changes later don't reload history.
@@ -376,7 +378,7 @@ export const ChatScreen = () => {
     if (!outbox || m.status !== 'failed') return;
     if (await outbox.retry(m.id)) return;
     if (m.type !== 'text') {
-      Alert.alert("Can't retry", 'Please send this attachment again.');
+      Alert.alert(t('chat.cantRetry'), t('chat.cantRetryBody'));
       return;
     }
     dispatch(updateMessageStatus({ id: m.id, status: 'sending', force: true }));
@@ -387,7 +389,7 @@ export const ChatScreen = () => {
       });
     } catch (err) {
       dispatch(updateMessageStatus({ id: m.id, status: 'failed' }));
-      Alert.alert('Message not sent', encryptionErrorText(err, outbox.isGroup()));
+      Alert.alert(t('chat.messageNotSent'), encryptionErrorText(err, outbox.isGroup()));
     }
   };
 

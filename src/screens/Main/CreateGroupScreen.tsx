@@ -20,6 +20,7 @@ import { AppDispatch, RootState } from '../../store';
 import { Avatar } from '../../components/Avatar';
 import { ApiError, addGroupMembersApi, createGroupApi } from '../../services/api';
 import { loadConversationsThunk, refreshConversationThunk } from '../../store/slices/chatSlice';
+import { useTranslation } from 'react-i18next';
 
 /** Max members incl. me — mirrors the backend's GROUP_MAX_MEMBERS. */
 const GROUP_MAX_MEMBERS = 50;
@@ -43,6 +44,7 @@ type Params = {
  */
 export const CreateGroupScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<Params, 'CreateGroup'>>();
   const dispatch = useDispatch<AppDispatch>();
@@ -64,7 +66,7 @@ export const CreateGroupScreen = () => {
       .filter((c) => (seen.has(c.peerUserId!) ? false : (seen.add(c.peerUserId!), true)))
       .map((c) => ({
         userId: c.peerUserId!,
-        name: c.contactName || 'Contact',
+        name: c.contactName || t('group.contactFallback'),
         profilePictureKey: c.contactProfilePictureKey,
         hasKey: !!c.contactPublicKey,
       }))
@@ -85,14 +87,14 @@ export const CreateGroupScreen = () => {
 
   const toggleContact = (c: PickerContact) => {
     if (!c.hasKey) {
-      Alert.alert('Not available yet', `${c.name} hasn't set up encryption yet, so they can't join groups.`);
+      Alert.alert(t('group.notAvailableTitle'), t('group.notAvailableBody', { name: c.name }));
       return;
     }
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(c.userId)) next.delete(c.userId);
       else if (next.size >= capacity) {
-        Alert.alert('Group is full', `Groups can have up to ${GROUP_MAX_MEMBERS} members.`);
+        Alert.alert(t('group.fullTitle'), t('group.fullBody', { max: GROUP_MAX_MEMBERS }));
         return prev;
       } else next.add(c.userId);
       return next;
@@ -103,7 +105,7 @@ export const CreateGroupScreen = () => {
     selectedContacts
       .map((c) => c.name.split(' ')[0])
       .join(', ')
-      .slice(0, NAME_MAX) || 'New group';
+      .slice(0, NAME_MAX) || t('group.defaultName');
 
   const handleSubmit = async () => {
     if (selectedIds.size === 0 || busy) return;
@@ -126,8 +128,8 @@ export const CreateGroupScreen = () => {
         isGroup: true,
       });
     } catch (err) {
-      const detail = err instanceof ApiError ? err.detail : 'Please check your connection and try again.';
-      Alert.alert(isAddMode ? 'Could not add members' : 'Could not create group', detail);
+      const detail = err instanceof ApiError ? err.detail : t('safety.reportFailedBody');
+      Alert.alert(isAddMode ? t('group.addFailed') : t('group.createFailed'), detail);
     } finally {
       setBusy(false);
     }
@@ -153,7 +155,7 @@ export const CreateGroupScreen = () => {
           </Text>
           {!item.hasKey && (
             <Text style={[styles.contactPhone, { color: colors.textSecondary }]}>
-              Encryption not set up yet
+              {t('group.noEncryption')}
             </Text>
           )}
         </View>
@@ -175,11 +177,11 @@ export const CreateGroupScreen = () => {
           </TouchableOpacity>
           <View style={styles.headerCenter}>
             <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {isAddMode ? 'Add Members' : 'Create Group'}
+              {isAddMode ? t('group.addMembersTitle') : t('chats.menuCreateGroup')}
             </Text>
             {selectedIds.size > 0 && (
               <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
-                {selectedIds.size} selected
+                {t('chats.selectedCount', { count: selectedIds.size })}
               </Text>
             )}
           </View>
@@ -192,7 +194,7 @@ export const CreateGroupScreen = () => {
               <ActivityIndicator color={colors.primary} />
             ) : (
               <Text style={[styles.createBtn, { color: colors.primary }]}>
-                {isAddMode ? 'Add' : 'Create'}
+                {isAddMode ? t('common.add') : t('group.create')}
               </Text>
             )}
           </TouchableOpacity>
@@ -204,7 +206,7 @@ export const CreateGroupScreen = () => {
             <Ionicons name="people" size={20} color={colors.primary} />
             <TextInput
               style={[styles.groupNameInput, { color: colors.text }]}
-              placeholder="Group name"
+              placeholder={t('group.namePlaceholder')}
               placeholderTextColor={colors.textSecondary}
               value={groupName}
               onChangeText={setGroupName}
@@ -234,7 +236,7 @@ export const CreateGroupScreen = () => {
           <Ionicons name="search-outline" size={18} color={colors.textSecondary} />
           <TextInput
             style={[styles.searchInput, { color: colors.text }]}
-            placeholder="Search contacts..."
+            placeholder={t('contacts.searchPlaceholder')}
             placeholderTextColor={colors.textSecondary}
             value={search}
             onChangeText={setSearch}
@@ -259,9 +261,9 @@ export const CreateGroupScreen = () => {
             <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
               {contacts.length === 0
                 ? isAddMode
-                  ? 'All your contacts are already in this group'
-                  : 'Start a chat with someone first — groups are made from your contacts'
-                : 'No contacts found'}
+                  ? t('group.allContactsIn')
+                  : t('group.noContactsYet')
+                : t('contacts.noContactsFound')}
             </Text>
           </View>
         }

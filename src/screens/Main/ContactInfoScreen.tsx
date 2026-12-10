@@ -26,6 +26,7 @@ import { useChatSafety } from '../../hooks/useChatSafety';
 import { selectCustomContactName } from '../../hooks/useContactName';
 import { downloadAvatar } from '../../services/media';
 import { CONTACT_NAME_MAX, setContactNameThunk } from '../../store/slices/chatSlice';
+import { useTranslation } from 'react-i18next';
 
 type Params = {
   ContactInfo: { conversationId: string; contactName: string; contactPrivateNumber: string };
@@ -44,6 +45,7 @@ const formatNumber = (n: string) =>
  */
 export const ContactInfoScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<Params, 'ContactInfo'>>();
   const dispatch = useDispatch<AppDispatch>();
@@ -109,11 +111,11 @@ export const ContactInfoScreen = () => {
           onPress={() => navigation.goBack()}
           style={styles.backBtn}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('translate.back')}
         >
           <Ionicons name="chevron-back" size={26} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Contact info</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('contactInfo.title')}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -123,7 +125,7 @@ export const ContactInfoScreen = () => {
             disabled={!pictureKey}
             activeOpacity={0.8}
             accessibilityRole="imagebutton"
-            accessibilityLabel={pictureKey ? 'View profile photo' : 'No profile photo'}
+            accessibilityLabel={pictureKey ? t('contactInfo.viewPhoto') : t('contactInfo.noPhoto')}
           >
             <Avatar profilePictureKey={pictureKey} name={shownName} size={104} />
           </TouchableOpacity>
@@ -132,7 +134,7 @@ export const ContactInfoScreen = () => {
             style={styles.nameRow}
             onPress={() => setRenaming(true)}
             accessibilityRole="button"
-            accessibilityLabel={`Edit your name for ${shownName}`}
+            accessibilityLabel={t('contactInfo.editNameA11y', { name: shownName })}
           >
             <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
               {shownName}
@@ -145,7 +147,7 @@ export const ContactInfoScreen = () => {
           </Text>
           {!!customName && customName !== ownName && (
             <Text style={[styles.subtle, { color: colors.textSecondary }]}>
-              Their name: {ownName}
+              {t('contactInfo.theirName', { name: ownName })}
             </Text>
           )}
         </View>
@@ -153,13 +155,13 @@ export const ContactInfoScreen = () => {
         <View style={styles.actions}>
           <ActionButton
             icon="chatbubble-outline"
-            label="Message"
+            label={t('contactInfo.message')}
             colors={colors}
             onPress={() => navigation.goBack()}
           />
           <ActionButton
             icon="call-outline"
-            label="Call"
+            label={t('contactInfo.call')}
             colors={colors}
             onPress={() =>
               void startOutgoingCall({
@@ -173,7 +175,7 @@ export const ContactInfoScreen = () => {
 
         {!!conv?.contactBio && (
           <>
-            <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>BIO</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>{t('contactInfo.bio')}</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.bio, { color: colors.text }]}>{conv.contactBio}</Text>
             </View>
@@ -187,7 +189,7 @@ export const ContactInfoScreen = () => {
             accessibilityRole="button"
           >
             <Ionicons name="images-outline" size={20} color={colors.primary} />
-            <Text style={[styles.rowText, { color: colors.text }]}>Media, files and voice</Text>
+            <Text style={[styles.rowText, { color: colors.text }]}>{t('contactInfo.sharedMedia')}</Text>
             {mediaCount > 0 && (
               <Text style={[styles.subtle, { color: colors.textSecondary }]}>{mediaCount}</Text>
             )}
@@ -204,7 +206,7 @@ export const ContactInfoScreen = () => {
           >
             <Ionicons name="ban-outline" size={20} color={danger} />
             <Text style={[styles.rowText, { color: danger }]}>
-              {safety.isBlocked ? `Unblock ${shownName}` : `Block ${shownName}`}
+              {safety.isBlocked ? t('chat.unblockName', { name: shownName }) : t('chat.blockName', { name: shownName })}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -214,7 +216,7 @@ export const ContactInfoScreen = () => {
             accessibilityRole="button"
           >
             <Ionicons name="flag-outline" size={20} color={danger} />
-            <Text style={[styles.rowText, { color: danger }]}>Report</Text>
+            <Text style={[styles.rowText, { color: danger }]}>{t('chat.actionReport')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -222,9 +224,9 @@ export const ContactInfoScreen = () => {
       <BottomSheet visible={renaming} onClose={() => setRenaming(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.sheet}>
-            <Text style={[styles.sheetTitle, { color: colors.text }]}>Name this contact</Text>
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>{t('contactInfo.nameThisContact')}</Text>
             <Text style={[styles.sheetBody, { color: colors.textSecondary }]}>
-              Only you see this name. Leave it empty to show their own name, {ownName}.
+              {t('contactInfo.nameHint', { name: ownName })}
             </Text>
             <TextInput
               value={draft}
@@ -235,7 +237,7 @@ export const ContactInfoScreen = () => {
               autoFocus
               returnKeyType="done"
               onSubmitEditing={() => saveName(draft)}
-              accessibilityLabel="Your name for this contact"
+              accessibilityLabel={t('contactInfo.yourNameA11y')}
               style={[
                 styles.input,
                 { color: colors.text, backgroundColor: colors.surface, borderColor: colors.primary },
@@ -243,7 +245,7 @@ export const ContactInfoScreen = () => {
             />
             {!!customName && (
               <TouchableOpacity onPress={() => saveName('')} accessibilityRole="button">
-                <Text style={[styles.reset, { color: colors.primary }]}>Use their own name</Text>
+                <Text style={[styles.reset, { color: colors.primary }]}>{t('contactInfo.useTheirName')}</Text>
               </TouchableOpacity>
             )}
             <View style={styles.sheetBtns}>
@@ -252,14 +254,14 @@ export const ContactInfoScreen = () => {
                 onPress={() => setRenaming(false)}
                 accessibilityRole="button"
               >
-                <Text style={[styles.btnText, { color: colors.text }]}>Cancel</Text>
+                <Text style={[styles.btnText, { color: colors.text }]}>{t('common.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.btn, { backgroundColor: colors.primary }]}
                 onPress={() => saveName(draft)}
                 accessibilityRole="button"
               >
-                <Text style={[styles.btnText, { color: ON_PRIMARY }]}>Save</Text>
+                <Text style={[styles.btnText, { color: ON_PRIMARY }]}>{t('common.save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

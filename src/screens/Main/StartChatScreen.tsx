@@ -22,6 +22,7 @@ import {
   lookupContactApi,
 } from '../../services/api';
 import { saveContact } from '../../services/database';
+import { useTranslation } from 'react-i18next';
 
 const formatNumber = (raw: string): string => {
   const d = raw.replace(/\D/g, '').slice(0, 10);
@@ -32,6 +33,7 @@ const formatNumber = (raw: string): string => {
 
 export const StartChatScreen = () => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const privateNumber = useSelector(
     (s: RootState) => s.auth.privateNumber,
@@ -61,7 +63,7 @@ export const StartChatScreen = () => {
       //    show a friendlier error before mutating anything server-side).
       const lookup = await lookupContactApi(rawDigits);
       if (!lookup.found || !lookup.user) {
-        setServerError('No YsChat user with that number');
+        setServerError(t('contacts.noUserFound'));
         return;
       }
 
@@ -87,7 +89,7 @@ export const StartChatScreen = () => {
       });
     } catch (err) {
       const detail =
-        err instanceof ApiError ? err.detail : 'Could not start the chat';
+        err instanceof ApiError ? err.detail : t('startChat.failed');
       setServerError(detail);
     } finally {
       setBusy(false);
@@ -106,7 +108,7 @@ export const StartChatScreen = () => {
             <Ionicons name="chevron-back" size={26} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
-            New Chat
+            {t('startChat.title')}
           </Text>
           <View style={{ width: 34 }} />
         </View>
@@ -128,7 +130,7 @@ export const StartChatScreen = () => {
               <Ionicons name="call-outline" size={20} color={colors.primary} />
               <View style={styles.ownNumberInfo}>
                 <Text style={[styles.ownNumberLabel, { color: colors.textSecondary }]}>
-                  Your Private Number
+                  {t('startChat.yourNumber')}
                 </Text>
                 <Text style={[styles.ownNumber, { color: colors.text }]}>
                   {privateNumber ? formatNumber(privateNumber) : '—'}
@@ -142,7 +144,7 @@ export const StartChatScreen = () => {
 
           {/* Divider label */}
           <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-            Enter a Private Number to start chatting
+            {t('startChat.enterNumber')}
           </Text>
 
           {/* Number input */}
@@ -165,7 +167,7 @@ export const StartChatScreen = () => {
             />
             {rawDigits === privateNumber && rawDigits.length === 10 && (
               <Text style={[styles.errorText, { color: colors.error }]}>
-                You cannot chat with your own number
+                {t('startChat.ownNumber')}
               </Text>
             )}
             {serverError && (
@@ -182,7 +184,7 @@ export const StartChatScreen = () => {
             </View>
           ) : (
             <Button
-              title="Start Chat"
+              title={t('chats.menuStartChat')}
               onPress={handleStartChat}
               disabled={!isValid}
               style={styles.startBtn}

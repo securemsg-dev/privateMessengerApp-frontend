@@ -22,6 +22,7 @@ import {
 import { CACHED_PRIVATE_NUMBER_KEY } from '../../services/api';
 import { AppDispatch, RootState } from '../../store';
 import { useTheme } from '../../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const JOB_EXECUTED_DELAY_MS = 1500;
 
@@ -39,6 +40,7 @@ function formatPrivateNumber(digits: string): string {
  */
 export const AppLockScreen = () => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const status = useSelector((s: RootState) => s.auth.status);
   const serverError = useSelector((s: RootState) => s.auth.error);
@@ -102,19 +104,19 @@ export const AppLockScreen = () => {
             {wipeState === 'executed' ? (
               <View style={styles.jobExecutedWrap}>
                 <Text style={[styles.jobExecutedText, { color: colors.text }]}>
-                  Job Executed
+                  {t('auth.jobExecuted')}
                 </Text>
               </View>
             ) : (
               <>
                 <View style={styles.header}>
                   <Text style={[styles.title, { color: colors.text }]}>
-                    Welcome back
+                    {t('auth.welcomeBack')}
                   </Text>
                   <Text
                     style={[styles.subtitle, { color: colors.textSecondary }]}
                   >
-                    Enter your password to unlock your account.
+                    {t('auth.unlockSubtitle')}
                   </Text>
                 </View>
 
@@ -149,7 +151,7 @@ export const AppLockScreen = () => {
                   />
                   <TextInput
                     style={[styles.textInput, { color: colors.text }]}
-                    placeholder="Password"
+                    placeholder={t('auth.password')}
                     placeholderTextColor={colors.textSecondary}
                     secureTextEntry={!showPassword}
                     keyboardType="number-pad"
@@ -193,7 +195,7 @@ export const AppLockScreen = () => {
                         { color: canSubmit ? '#fff' : colors.textSecondary },
                       ]}
                     >
-                      Unlock
+                      {t('auth.unlock')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -206,7 +208,7 @@ export const AppLockScreen = () => {
                   <Text
                     style={[styles.switchAccountText, { color: colors.textSecondary }]}
                   >
-                    Sign in with another account
+                    {t('auth.otherAccount')}
                   </Text>
                 </TouchableOpacity>
               </>

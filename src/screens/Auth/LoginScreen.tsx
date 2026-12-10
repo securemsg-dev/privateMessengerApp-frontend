@@ -23,6 +23,7 @@ import {
 import { CACHED_PRIVATE_NUMBER_KEY } from '../../services/api';
 import { RootState, AppDispatch } from '../../store';
 import { useTheme } from '../../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 /** Format a partial 10-digit string as XX-XXXX-XXXX while typing. */
 function formatPartial(digits: string): string {
@@ -33,6 +34,7 @@ function formatPartial(digits: string): string {
 
 export const LoginScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const dispatch = useDispatch<AppDispatch>();
   const status = useSelector((s: RootState) => s.auth.status);
@@ -68,23 +70,23 @@ export const LoginScreen = () => {
 
   const promptDeleteConfirm = (deleteToken: string) => {
     Alert.alert(
-      'Permanently delete account?',
-      'This will wipe your chat history, contacts, and account from this device and our servers. This cannot be undone.',
+      t('auth.deleteConfirmTitle'),
+      t('auth.deleteConfirmBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Yes, delete',
+          text: t('auth.yesDelete'),
           style: 'destructive',
           onPress: async () => {
             const r = await dispatch(confirmDeleteFromLoginThunk({ deleteToken }));
             if (confirmDeleteFromLoginThunk.fulfilled.match(r)) {
               setRawDigits('');
               setPassword('');
-              Alert.alert('Account deleted', 'Your account has been permanently removed.');
+              Alert.alert(t('auth.accountDeletedTitle'), t('auth.accountDeletedBody'));
             } else {
               Alert.alert(
-                'Deletion failed',
-                (r.payload as string | undefined) ?? 'Please try again.',
+                t('settings.deletionFailed'),
+                (r.payload as string | undefined) ?? t('common.tryAgain'),
               );
             }
           },
@@ -118,9 +120,9 @@ export const LoginScreen = () => {
         style={styles.inner}
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]}>Sign In</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('auth.signIn')}</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Enter your private number and password.
+            {t('auth.signInSubtitle')}
           </Text>
         </View>
 
@@ -143,7 +145,7 @@ export const LoginScreen = () => {
           <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} style={styles.inputIcon} />
           <TextInput
             style={[styles.textInput, { color: colors.text }]}
-            placeholder="Password"
+            placeholder={t('auth.password')}
             placeholderTextColor={colors.textSecondary}
             secureTextEntry={!showPassword}
             keyboardType="number-pad"
@@ -176,7 +178,7 @@ export const LoginScreen = () => {
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={[styles.signInBtnText, { color: canSubmit ? '#fff' : colors.textSecondary }]}>
-              Sign In
+              {t('auth.signIn')}
             </Text>
           )}
         </TouchableOpacity>

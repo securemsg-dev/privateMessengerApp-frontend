@@ -9,16 +9,15 @@ import { finalizeRegistration } from '../../store/slices/authSlice';
 import { CACHED_PRIVATE_NUMBER_KEY } from '../../services/api';
 import { RootState, AppDispatch } from '../../store';
 import { useTheme } from '../../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const fmt = (n: string) => `${n.slice(0, 2)}-${n.slice(2, 6)}-${n.slice(6, 10)}`;
 
-const BULLETS = [
-  'Share this number with friends to connect with you.',
-  'Use this number and your login password to sign back in.',
-];
+const BULLETS = ['reveal.bulletShare', 'reveal.bulletSignIn']; // locale keys
 
 export const PrivateNumberRevealScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const raw = useSelector((s: RootState) => s.auth.pendingRegistration?.user.private_number ?? '');
   const displayed = raw ? fmt(raw) : '—';
@@ -55,7 +54,7 @@ export const PrivateNumberRevealScreen = () => {
         </View>
 
         {/* Number */}
-        <Text style={[styles.numberLabel, { color: colors.textSecondary }]}>Your Private Number</Text>
+        <Text style={[styles.numberLabel, { color: colors.textSecondary }]}>{t('startChat.yourNumber')}</Text>
         <View style={styles.numberRow}>
           <Text style={[styles.number, { color: colors.text }]}>{displayed}</Text>
           <TouchableOpacity
@@ -68,21 +67,21 @@ export const PrivateNumberRevealScreen = () => {
         </View>
 
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          This is your secure identity. Write it down — it cannot be recovered if lost.
+          {t('reveal.subtitle')}
         </Text>
 
         {/* Bullets */}
         <View style={styles.bullets}>
-          {BULLETS.map((text, i) => (
+          {BULLETS.map((key, i) => (
             <View key={i} style={styles.bulletRow}>
               <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
-              <Text style={[styles.bulletText, { color: colors.textSecondary }]}>{text}</Text>
+              <Text style={[styles.bulletText, { color: colors.textSecondary }]}>{t(key)}</Text>
             </View>
           ))}
         </View>
 
         <Text style={[styles.tagline, { color: colors.text }]}>
-          We're focused on maximum protection.
+          {t('reveal.tagline')}
         </Text>
       </View>
 
@@ -93,10 +92,10 @@ export const PrivateNumberRevealScreen = () => {
           activeOpacity={0.85}
           onPress={handleGoToApp}
         >
-          <Text style={styles.primaryBtnText}>Go to App</Text>
+          <Text style={styles.primaryBtnText}>{t('reveal.goToApp')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.inviteBtn}>
-          <Text style={[styles.inviteBtnText, { color: colors.primary }]}>Invite Friends to Connect</Text>
+          <Text style={[styles.inviteBtnText, { color: colors.primary }]}>{t('reveal.invite')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

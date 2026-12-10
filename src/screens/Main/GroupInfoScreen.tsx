@@ -27,6 +27,7 @@ import {
   removeConversation,
 } from '../../store/slices/chatSlice';
 import { useMemberSafety } from '../../hooks/useMemberSafety';
+import { useTranslation } from 'react-i18next';
 
 type Params = { GroupInfo: { conversationId: string } };
 
@@ -38,6 +39,7 @@ const GROUP_MAX_MEMBERS = 50;
  */
 export const GroupInfoScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<Params, 'GroupInfo'>>();
   const dispatch = useDispatch<AppDispatch>();
@@ -61,7 +63,7 @@ export const GroupInfoScreen = () => {
   }, [conversationId, dispatch]);
 
   const memberName = (m: GroupMember) =>
-    m.userId === myUserId ? 'You' : m.displayName || 'Member';
+    m.userId === myUserId ? t('chat.you') : m.displayName || t('chat.member');
 
   const saveName = async () => {
     const name = nameDraft.trim().replace(/\s+/g, ' ');
@@ -75,24 +77,24 @@ export const GroupInfoScreen = () => {
       await dispatch(refreshConversationThunk(conversationId));
       setEditingName(false);
     } catch (err) {
-      Alert.alert('Could not rename', err instanceof ApiError ? err.detail : 'Please try again.');
+      Alert.alert(t('group.renameFailed'), err instanceof ApiError ? err.detail : t('common.tryAgain'));
     } finally {
       setBusy(false);
     }
   };
 
   const removeMember = (m: GroupMember) => {
-    Alert.alert(`Remove ${memberName(m)}?`, 'They will stop receiving messages from this group.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('group.removeTitle', { name: memberName(m) }), t('group.removeBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('common.remove'),
         style: 'destructive',
         onPress: async () => {
           try {
             await removeGroupMemberApi(conversationId, m.userId);
             await dispatch(refreshConversationThunk(conversationId));
           } catch (err) {
-            Alert.alert('Could not remove', err instanceof ApiError ? err.detail : 'Please try again.');
+            Alert.alert(t('group.removeFailed'), err instanceof ApiError ? err.detail : t('common.tryAgain'));
           }
         },
       },
@@ -102,14 +104,12 @@ export const GroupInfoScreen = () => {
   const leaveGroup = () => {
     const lastAdmin = isAdmin && members.filter((m) => m.role === 'admin').length === 1 && members.length > 1;
     Alert.alert(
-      'Leave this group?',
-      lastAdmin
-        ? "You're the only admin — the longest-standing member will become admin."
-        : "You won't receive new messages from this group.",
+      t('group.leaveTitle'),
+      lastAdmin ? t('group.leaveLastAdmin') : t('group.leaveBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Leave',
+          text: t('chats.leave'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -117,7 +117,7 @@ export const GroupInfoScreen = () => {
               dispatch(removeConversation({ id: conversationId }));
               navigation.popToTop();
             } catch (err) {
-              Alert.alert('Could not leave', err instanceof ApiError ? err.detail : 'Please try again.');
+              Alert.alert(t('group.leaveFailed'), err instanceof ApiError ? err.detail : t('common.tryAgain'));
             }
           },
         },
@@ -160,17 +160,17 @@ export const GroupInfoScreen = () => {
             style={styles.nameRow}
           >
             <Text style={[styles.groupName, { color: colors.text }]} numberOfLines={2}>
-              {conv?.contactName ?? 'Group'}
+              {conv?.contactName ?? t('chat.group')}
             </Text>
             {isAdmin && <Ionicons name="pencil" size={16} color={colors.textSecondary} />}
           </TouchableOpacity>
         )}
         <Text style={[styles.subtle, { color: colors.textSecondary }]}>
-          Group · {members.length} member{members.length === 1 ? '' : 's'} · end-to-end encrypted
+          {t(members.length === 1 ? 'group.subtitleOne' : 'group.subtitle', { count: members.length })}
         </Text>
       </View>
 
-      <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>MEMBERS</Text>
+      <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>{t('group.members')}</Text>
       {isAdmin && members.length < GROUP_MAX_MEMBERS && (
         <TouchableOpacity
           style={[styles.row, { borderBottomColor: colors.border }]}
@@ -179,7 +179,7 @@ export const GroupInfoScreen = () => {
           <View style={[styles.iconCircle, { backgroundColor: colors.primary }]}>
             <Ionicons name="person-add" size={18} color="#fff" />
           </View>
-          <Text style={[styles.rowText, { color: colors.primary }]}>Add members</Text>
+          <Text style={[styles.rowText, { color: colors.primary }]}>{t('group.addMembers')}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -188,7 +188,7 @@ export const GroupInfoScreen = () => {
   const footer = (
     <TouchableOpacity style={[styles.row, styles.leaveRow]} onPress={leaveGroup}>
       <Ionicons name="exit-outline" size={22} color={colors.danger} />
-      <Text style={[styles.rowText, { color: colors.danger }]}>Leave group</Text>
+      <Text style={[styles.rowText, { color: colors.danger }]}>{t('group.leaveGroup')}</Text>
     </TouchableOpacity>
   );
 
@@ -200,7 +200,7 @@ export const GroupInfoScreen = () => {
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>Group info</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('group.info')}</Text>
         </View>
       </SafeAreaView>
 
@@ -222,7 +222,7 @@ export const GroupInfoScreen = () => {
             </Text>
             {item.role === 'admin' && (
               <View style={[styles.adminTag, { borderColor: colors.primary }]}>
-                <Text style={[styles.adminTagText, { color: colors.primary }]}>Admin</Text>
+                <Text style={[styles.adminTagText, { color: colors.primary }]}>{t('group.admin')}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -244,7 +244,7 @@ export const GroupInfoScreen = () => {
               }}
             >
               <Ionicons name="flag-outline" size={20} color={colors.text} />
-              <Text style={[styles.rowText, { color: colors.text }]}>Report</Text>
+              <Text style={[styles.rowText, { color: colors.text }]}>{t('chat.actionReport')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.sheetRow}
@@ -255,7 +255,7 @@ export const GroupInfoScreen = () => {
               }}
             >
               <Ionicons name="ban-outline" size={20} color={colors.text} />
-              <Text style={[styles.rowText, { color: colors.text }]}>Block</Text>
+              <Text style={[styles.rowText, { color: colors.text }]}>{t('safety.block')}</Text>
             </TouchableOpacity>
             {isAdmin && (
               <TouchableOpacity
@@ -267,7 +267,7 @@ export const GroupInfoScreen = () => {
                 }}
               >
                 <Ionicons name="person-remove-outline" size={20} color={colors.danger} />
-                <Text style={[styles.rowText, { color: colors.danger }]}>Remove from group</Text>
+                <Text style={[styles.rowText, { color: colors.danger }]}>{t('group.removeFromGroup')}</Text>
               </TouchableOpacity>
             )}
           </View>

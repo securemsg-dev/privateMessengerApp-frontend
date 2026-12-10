@@ -31,15 +31,18 @@ import {
 import { formatDuration } from '../../utils/waveform';
 import { extractLinks, monthLabel } from '../../utils/links';
 import { VoiceMessageBubble } from './chat/VoiceMessageBubble';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 type Params = { SharedMedia: { conversationId: string; title: string } };
 type Tab = 'media' | 'files' | 'voice' | 'links';
 
+// label: locale key
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'media', label: 'Media' },
-  { key: 'files', label: 'Files' },
-  { key: 'voice', label: 'Voice' },
-  { key: 'links', label: 'Links' },
+  { key: 'media', label: 'sharedMedia.tabMedia' },
+  { key: 'files', label: 'sharedMedia.tabFiles' },
+  { key: 'voice', label: 'sharedMedia.tabVoice' },
+  { key: 'links', label: 'sharedMedia.tabLinks' },
 ];
 const COLUMNS = 3;
 const GAP = 3;
@@ -52,7 +55,9 @@ type Row =
   | { kind: 'link'; key: string; url: string; message: Message };
 
 const fileName = (m: Message) =>
-  m.mediaUri ? decodeURIComponent(m.mediaUri.split('/').pop() ?? 'Document') : 'Document';
+  m.mediaUri
+    ? decodeURIComponent(m.mediaUri.split('/').pop() ?? i18n.t('chat.document'))
+    : i18n.t('chat.document');
 
 /**
  * Everything shared in a chat, newest first and grouped by month: photos and
@@ -62,6 +67,7 @@ const fileName = (m: Message) =>
  */
 export const SharedMediaScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<Params, 'SharedMedia'>>();
   const dispatch = useDispatch<AppDispatch>();
@@ -159,7 +165,7 @@ export const SharedMediaScreen = () => {
   const openMedia = (m: Message) => {
     const base = {
       key: m.id,
-      title: m.senderId === myUserId ? 'You' : m.senderName || title,
+      title: m.senderId === myUserId ? t('chat.you') : m.senderName || title,
       timestamp: m.timestamp,
       mime: m.mediaEnvelope?.mime,
     };
@@ -182,7 +188,7 @@ export const SharedMediaScreen = () => {
       })
       .catch(() =>
         setViewer((cur) =>
-          cur?.key === m.id ? { ...cur, error: 'Could not load this video. Try again later.' } : cur,
+          cur?.key === m.id ? { ...cur, error: t('media.videoLoadFailed') } : cur,
         ),
       );
   };
@@ -197,7 +203,7 @@ export const SharedMediaScreen = () => {
   };
 
   const dateText = (iso: string) =>
-    new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    new Date(iso).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
 
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === 'header') {
@@ -269,7 +275,7 @@ export const SharedMediaScreen = () => {
               {fileName(m)}
             </Text>
             <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
-              {m.mediaUri ? dateText(m.timestamp) : `${dateText(m.timestamp)} · Downloading…`}
+              {m.mediaUri ? dateText(m.timestamp) : `${dateText(m.timestamp)} · ${t('chat.downloading')}`}
             </Text>
           </View>
         </TouchableOpacity>
@@ -309,10 +315,10 @@ export const SharedMediaScreen = () => {
   };
 
   const emptyText: Record<Tab, string> = {
-    media: 'No photos or videos in this chat yet.',
-    files: 'No files in this chat yet.',
-    voice: 'No voice messages in this chat yet.',
-    links: 'No links in this chat yet.',
+    media: t('sharedMedia.emptyMedia'),
+    files: t('sharedMedia.emptyFiles'),
+    voice: t('sharedMedia.emptyVoice'),
+    links: t('sharedMedia.emptyLinks'),
   };
 
   return (
@@ -323,7 +329,7 @@ export const SharedMediaScreen = () => {
           onPress={() => navigation.goBack()}
           style={styles.backBtn}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('translate.back')}
         >
           <Ionicons name="chevron-back" size={26} color={colors.text} />
         </TouchableOpacity>
@@ -333,18 +339,18 @@ export const SharedMediaScreen = () => {
       </View>
 
       <View style={[styles.tabs, { borderBottomColor: colors.border }]} accessibilityRole="tablist">
-        {TABS.map((t) => {
-          const on = t.key === tab;
+        {TABS.map((tabDef) => {
+          const on = tabDef.key === tab;
           return (
             <TouchableOpacity
-              key={t.key}
+              key={tabDef.key}
               style={[styles.tab, { borderBottomColor: on ? colors.primary : 'transparent' }]}
-              onPress={() => setTab(t.key)}
+              onPress={() => setTab(tabDef.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
             >
               <Text style={[styles.tabText, { color: on ? colors.text : colors.textSecondary }]}>
-                {t.label}
+                {t(tabDef.label)}
               </Text>
             </TouchableOpacity>
           );

@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../theme/ThemeContext';
 import { Avatar } from '../../components/Avatar';
 import { BlockedUserEntry, listBlockedApi, unblockUserApi } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Settings → Blocked users.
@@ -32,6 +33,7 @@ const formatPrivateNumber = (n: string) =>
 
 export const BlockedUsersScreen = () => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
   const [entries, setEntries] = useState<BlockedUserEntry[]>([]);
@@ -45,12 +47,12 @@ export const BlockedUsersScreen = () => {
       const res = await listBlockedApi();
       setEntries(res.blocked);
     } catch {
-      Alert.alert('Could not load blocked users', 'Please try again.');
+      Alert.alert(t('blocked.loadFailed'), t('common.tryAgain'));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   // Refetch on focus: the user may have blocked someone from a chat since
   // this screen was last mounted.
@@ -63,19 +65,19 @@ export const BlockedUsersScreen = () => {
   const handleUnblock = (entry: BlockedUserEntry) => {
     const name = entry.user.display_name || formatPrivateNumber(entry.user.private_number);
     Alert.alert(
-      `Unblock ${name}?`,
-      'They will be able to message and call you again.',
+      t('safety.unblockTitle', { name }),
+      t('safety.unblockBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Unblock',
+          text: t('safety.unblock'),
           onPress: async () => {
             setBusyId(entry.user.id);
             try {
               await unblockUserApi(entry.user.id);
               setEntries((prev) => prev.filter((e) => e.user.id !== entry.user.id));
             } catch {
-              Alert.alert('Could not unblock', 'Please try again.');
+              Alert.alert(t('safety.couldNotUnblock'), t('common.tryAgain'));
             } finally {
               setBusyId(null);
             }
@@ -94,7 +96,7 @@ export const BlockedUsersScreen = () => {
         <Pressable onPress={() => navigation.goBack()} hitSlop={8} style={styles.back}>
           <Ionicons name="chevron-back" size={26} color={colors.text} />
         </Pressable>
-        <Text style={[styles.title, { color: colors.text }]}>Blocked users</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('blocked.title')}</Text>
         <View style={styles.back} />
       </View>
 
@@ -116,8 +118,7 @@ export const BlockedUsersScreen = () => {
           ListHeaderComponent={
             entries.length > 0 ? (
               <Text style={[styles.lede, { color: colors.textSecondary }]}>
-                Blocked people can't message or call you. They are not told that
-                you blocked them.
+                {t('blocked.lede')}
               </Text>
             ) : null
           }
@@ -125,11 +126,10 @@ export const BlockedUsersScreen = () => {
             <View style={styles.empty}>
               <Ionicons name="ban-outline" size={44} color={colors.textSecondary} />
               <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                No blocked users
+                {t('blocked.emptyTitle')}
               </Text>
               <Text style={[styles.emptyBody, { color: colors.textSecondary }]}>
-                You can block someone from any chat using the ⋮ menu in the
-                top-right corner.
+                {t('blocked.emptyBody')}
               </Text>
             </View>
           }
@@ -164,7 +164,7 @@ export const BlockedUsersScreen = () => {
                     <ActivityIndicator size="small" color={colors.primary} />
                   ) : (
                     <Text style={[styles.unblockText, { color: colors.primary }]}>
-                      Unblock
+                      {t('safety.unblock')}
                     </Text>
                   )}
                 </Pressable>

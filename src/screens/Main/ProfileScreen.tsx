@@ -135,7 +135,7 @@ export const ProfileScreen = () => {
       const sizeBytes = (fileInfo as any).size as number;
 
       if (!sizeBytes || sizeBytes === 0) {
-        throw new Error('Could not read image file size');
+        throw new Error(t('profile.fileSizeUnknown'));
       }
 
       // 1. Reserve upload slot

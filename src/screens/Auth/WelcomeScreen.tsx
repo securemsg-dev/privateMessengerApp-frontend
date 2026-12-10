@@ -14,11 +14,13 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '../../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const ON_PRIMARY = '#ffffff';
 
 export const WelcomeScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -55,17 +57,17 @@ export const WelcomeScreen = () => {
           />
           <Text style={[styles.appName, { color: colors.text }]}>YsChat</Text>
           <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-            Be Private. Be Secure.
+            {t('welcome.tagline')}
           </Text>
         </View>
 
         {/* ── Headline copy ──────────────────────────────────────────── */}
         <View style={styles.copyBlock}>
           <Text style={[styles.headline, { color: colors.text }]}>
-            {'Messaging\nwithout identity.'}
+            {t('welcome.headline')}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            Sign up with nothing. Get a 10-digit private number. Give it to people you trust.
+            {t('welcome.sub')}
           </Text>
         </View>
 
@@ -88,7 +90,7 @@ export const WelcomeScreen = () => {
             activeOpacity={0.82}
             onPress={() => navigation.navigate('SetPassword')}
           >
-            <Text style={styles.primaryLabel}>Create a private number</Text>
+            <Text style={styles.primaryLabel}>{t('welcome.create')}</Text>
             <Ionicons name="arrow-forward" size={20} color={ON_PRIMARY} />
           </TouchableOpacity>
 
@@ -104,7 +106,7 @@ export const WelcomeScreen = () => {
             onPress={() => navigation.navigate('Login')}
           >
             <Text style={[styles.secondaryLabel, { color: colors.text }]}>
-              I already have a number
+              {t('welcome.haveNumber')}
             </Text>
           </TouchableOpacity>
         </View>

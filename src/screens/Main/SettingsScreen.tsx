@@ -196,20 +196,19 @@ export const SettingsScreen = () => {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Delete account?',
-      'This permanently deletes your account, messages, media, and contacts '
-        + 'from this device and our servers. This cannot be undone.',
+      t('settings.deleteAccountTitle'),
+      t('settings.deleteAccountBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete account',
+          text: t('settings.deleteAccount'),
           style: 'destructive',
           onPress: async () => {
             const r = await dispatch(deleteAccountThunk());
             if (deleteAccountThunk.rejected.match(r)) {
               Alert.alert(
-                'Deletion failed',
-                (r.payload as string | undefined) ?? 'Please try again.',
+                t('settings.deletionFailed'),
+                (r.payload as string | undefined) ?? t('common.tryAgain'),
               );
             }
             // On success the auth state clears and RootNavigator returns to
@@ -397,13 +396,13 @@ export const SettingsScreen = () => {
         {/* ── Safety ──────────────────────────────────────────
             Blocking and reporting are Google Play UGC policy requirements;
             the reporting flow itself lives in each chat's ⋮ menu. */}
-        <SectionHeader label="SAFETY" colors={colors} />
+        <SectionHeader label={t('settings.safety')} colors={colors} />
         <View style={styles.group}>
           <Row
             colors={colors}
             icon="ban-outline"
-            label="Blocked users"
-            subtitle="Manage who can't contact you"
+            label={t('blocked.title')}
+            subtitle={t('settings.blockedSubtitle')}
             onPress={() => navigation.navigate('BlockedUsers')}
             isLast
           />
@@ -422,8 +421,8 @@ export const SettingsScreen = () => {
           <Row
             colors={colors}
             icon="trash-outline"
-            label="Delete account"
-            subtitle="Permanently delete your account and data"
+            label={t('settings.deleteAccount')}
+            subtitle={t('settings.deleteAccountSubtitle')}
             onPress={handleDeleteAccount}
             destructive
             isLast
@@ -432,7 +431,7 @@ export const SettingsScreen = () => {
 
         {/* ── Footer hint ─────────────────────────────────────── */}
         <Text style={[styles.footer, { color: colors.textSecondary }]}>
-          {`YsChat · v${Constants.expoConfig?.version ?? ''}  ·  end-to-end encrypted`}
+          {t('settings.footer', { version: Constants.expoConfig?.version ?? '' })}
         </Text>
       </ScrollView>
 

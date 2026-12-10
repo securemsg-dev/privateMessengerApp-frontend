@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { registerThunk } from '../../store/slices/authSlice';
 import { RootState, AppDispatch } from '../../store';
 import { useTheme } from '../../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const MIN_LEN = 8;
 const TOTAL_STEPS = 3;
@@ -37,7 +38,7 @@ const scorePassword = (pw: string): { score: number; label: string } => {
   if (/\d/.test(pw)) s++;
   if (/[^A-Za-z0-9]/.test(pw)) s++;
   s = Math.min(4, s);
-  const labels = ['', 'WEAK', 'FAIR', 'GOOD', 'STRONG'];
+  const labels = ['', 'password.weak', 'password.fair', 'password.good', 'password.strong']; // locale keys
   return { score: s, label: labels[s] };
 };
 
@@ -50,6 +51,7 @@ const strengthColor = (score: number, colors: Colors) => {
 
 export const SetPasswordScreen = () => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const dispatch = useDispatch<AppDispatch>();
   const status = useSelector((s: RootState) => s.auth.status);
@@ -137,7 +139,7 @@ export const SetPasswordScreen = () => {
           ))}
         </View>
         <Text style={[styles.stepCount, { color: colors.textSecondary }]}>
-          {step} of {TOTAL_STEPS}
+          {t('password.stepOf', { step, total: TOTAL_STEPS })}
         </Text>
       </View>
 
@@ -226,7 +228,7 @@ export const SetPasswordScreen = () => {
                     { color: canContinue ? ON_PRIMARY : colors.textSecondary },
                   ]}
                 >
-                  {step === TOTAL_STEPS ? 'Create account' : 'Continue'}
+                  {step === TOTAL_STEPS ? t('password.createAccount') : t('password.continue')}
                 </Text>
                 <Ionicons
                   name="arrow-forward"
@@ -253,16 +255,18 @@ const Step1 = ({
   colors: Colors;
   displayName: string;
   setDisplayName: (v: string) => void;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <View>
     <Text style={[styles.stepKicker, { color: colors.textSecondary }]}>
-      STEP 1 — IDENTITY
+      {t('password.step1Kicker')}
     </Text>
     <Text style={[styles.heading, { color: colors.text }]}>
-      What should{'\n'}we call you?
+      {t('password.step1Heading')}
     </Text>
     <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-      Optional. Only people you chat with see this — we never share it.
+      {t('password.step1Sub')}
     </Text>
 
     <View
@@ -279,7 +283,7 @@ const Step1 = ({
       />
       <TextInput
         style={[styles.textInput, { color: colors.text }]}
-        placeholder="e.g. Alex"
+        placeholder={t('password.namePlaceholder')}
         placeholderTextColor={colors.textSecondary}
         value={displayName}
         onChangeText={setDisplayName}
@@ -298,15 +302,16 @@ const Step1 = ({
       <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
       <View style={{ flex: 1 }}>
         <Text style={[styles.infoTitle, { color: colors.text }]}>
-          Your private number is automatic
+          {t('password.autoNumberTitle')}
         </Text>
         <Text style={[styles.infoBody, { color: colors.textSecondary }]}>
-          We'll generate a 10-digit number after you finish setting up. No phone, no email.
+          {t('password.autoNumberBody')}
         </Text>
       </View>
     </View>
   </View>
-);
+  );
+};
 
 /* ─────────────────────────────────────────────────────────────
    Step 2 — Login password
@@ -340,20 +345,21 @@ const Step2 = ({
   acknowledged: boolean;
   onToggleAck: () => void;
 }) => {
+  const { t } = useTranslation();
   const mismatch = loginPwConfirm.length > 0 && loginPw !== loginPwConfirm;
   return (
     <View>
       <Text style={[styles.stepKicker, { color: colors.textSecondary }]}>
-        STEP 2 — SECURITY
+        {t('password.step2Kicker')}
       </Text>
-      <Text style={[styles.heading, { color: colors.text }]}>Set a login password.</Text>
+      <Text style={[styles.heading, { color: colors.text }]}>{t('password.step2Heading')}</Text>
       <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-        Eight characters or more. This is how you sign back in — we can't reset it.
+        {t('password.step2Sub')}
       </Text>
 
       <PasswordField
         colors={colors}
-        placeholder="Password"
+        placeholder={t('auth.password')}
         value={loginPw}
         onChangeText={setLoginPw}
         show={showLoginPw}
@@ -361,7 +367,7 @@ const Step2 = ({
       />
       <PasswordField
         colors={colors}
-        placeholder="Confirm password"
+        placeholder={t('password.confirmPassword')}
         value={loginPwConfirm}
         onChangeText={setLoginPwConfirm}
         show={showLoginPwConfirm}
@@ -383,7 +389,7 @@ const Step2 = ({
             />
           </View>
           <Text style={[styles.strengthLabel, { color: strengthColor }]}>
-            {strength.label}
+            {strength.label ? t(strength.label) : ''}
           </Text>
         </View>
       )}
@@ -391,15 +397,15 @@ const Step2 = ({
       {mismatch && (
         <View style={styles.errorRow}>
           <Ionicons name="close-circle" size={14} color="#e74c3c" />
-          <Text style={styles.errorText}>Passwords don't match</Text>
+          <Text style={styles.errorText}>{t('password.mismatch')}</Text>
         </View>
       )}
 
       <WarningAck
         colors={colors}
-        title="There is no password reset"
-        body="YsChat has no email or phone number for your account, so nobody can reset this password — not even us. If you forget it, your account and messages cannot be recovered."
-        ackLabel="I understand. I will keep my private number and password somewhere safe."
+        title={t('password.noResetTitle')}
+        body={t('password.noResetBody')}
+        ackLabel={t('password.noResetAck')}
         acknowledged={acknowledged}
         onToggle={onToggleAck}
       />
@@ -414,11 +420,10 @@ const Step2 = ({
         <Ionicons name="shield-outline" size={20} color={colors.primary} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.infoTitle, { color: colors.text }]}>
-            Delete-password next
+            {t('password.deleteNextTitle')}
           </Text>
           <Text style={[styles.infoBody, { color: colors.textSecondary }]}>
-            On the next step we'll set a separate, single-use password for account deletion. One
-            screen, one decision.
+            {t('password.deleteNextBody')}
           </Text>
         </View>
       </View>
@@ -460,22 +465,23 @@ const Step3 = ({
   acknowledged: boolean;
   onToggleAck: () => void;
 }) => {
+  const { t } = useTranslation();
   const mismatch = deletePwConfirm.length > 0 && deletePw !== deletePwConfirm;
   return (
     <View>
       <Text style={[styles.stepKicker, { color: colors.textSecondary }]}>
-        STEP 3 — SAFETY NET
+        {t('password.step3Kicker')}
       </Text>
       <Text style={[styles.heading, { color: colors.text }]}>
-        Set a delete{'\n'}password.
+        {t('password.step3Heading')}
       </Text>
       <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-        Used only when erasing your account. Must differ from your login password.
+        {t('password.step3Sub')}
       </Text>
 
       <PasswordField
         colors={colors}
-        placeholder="Delete password"
+        placeholder={t('password.deletePassword')}
         value={deletePw}
         onChangeText={setDeletePw}
         show={showDeletePw}
@@ -483,7 +489,7 @@ const Step3 = ({
       />
       <PasswordField
         colors={colors}
-        placeholder="Confirm delete password"
+        placeholder={t('password.confirmDeletePassword')}
         value={deletePwConfirm}
         onChangeText={setDeletePwConfirm}
         show={showDeletePwConfirm}
@@ -504,7 +510,7 @@ const Step3 = ({
             />
           </View>
           <Text style={[styles.strengthLabel, { color: strengthColor }]}>
-            {strength.label}
+            {strength.label ? t(strength.label) : ''}
           </Text>
         </View>
       )}
@@ -512,21 +518,21 @@ const Step3 = ({
       {mismatch && (
         <View style={styles.errorRow}>
           <Ionicons name="close-circle" size={14} color="#e74c3c" />
-          <Text style={styles.errorText}>Passwords don't match</Text>
+          <Text style={styles.errorText}>{t('password.mismatch')}</Text>
         </View>
       )}
       {clashes && !mismatch && (
         <View style={styles.errorRow}>
           <Ionicons name="close-circle" size={14} color="#e74c3c" />
-          <Text style={styles.errorText}>Must differ from your login password</Text>
+          <Text style={styles.errorText}>{t('password.mustDiffer')}</Text>
         </View>
       )}
 
       <WarningAck
         colors={colors}
-        title="This password erases everything"
-        body="Entering the delete password on the lock screen instantly and permanently erases your account, messages and data on this device. There is no confirmation and it cannot be undone. Never type it to unlock the app."
-        ackLabel="I understand that entering this password deletes my account for good."
+        title={t('password.erasesTitle')}
+        body={t('password.erasesBody')}
+        ackLabel={t('password.erasesAck')}
         acknowledged={acknowledged}
         onToggle={onToggleAck}
       />

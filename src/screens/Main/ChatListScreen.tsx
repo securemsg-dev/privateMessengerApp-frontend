@@ -346,16 +346,16 @@ export const ChatListScreen = () => {
       return;
     }
     Alert.alert(
-      'Mute notifications',
-      `For how long do you want to mute ${nameOf(conv) || 'this chat'}?`,
+      t('chats.muteTitle'),
+      nameOf(conv) ? t('chats.muteBody', { name: nameOf(conv) }) : t('chats.muteBodyThisChat'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: '1 hour', onPress: () => setMuteSeconds(conv, 60 * 60) },
-        { text: '8 hours', onPress: () => setMuteSeconds(conv, 8 * 60 * 60) },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('chats.mute1h'), onPress: () => setMuteSeconds(conv, 60 * 60) },
+        { text: t('chats.mute8h'), onPress: () => setMuteSeconds(conv, 8 * 60 * 60) },
         // ~100 years — long enough to be effectively "always" without
         // tripping over backend timestamp limits.
         {
-          text: 'Always',
+          text: t('chats.muteAlways'),
           onPress: () => setMuteSeconds(conv, 100 * 365 * 24 * 60 * 60),
         },
       ],
@@ -386,11 +386,11 @@ export const ChatListScreen = () => {
     // Deleting a group = leaving it (others keep the group) — confirm first.
     if (conv.isGroup) {
       Alert.alert(
-        `Leave “${conv.contactName}”?`,
-        "You'll stop receiving messages from this group.",
+        t('chats.leaveGroupTitle', { name: conv.contactName }),
+        t('chats.leaveGroupBody'),
         [
           { text: t('common.cancel'), style: 'cancel' },
-          { text: 'Leave', style: 'destructive', onPress: () => softDelete(conv) },
+          { text: t('chats.leave'), style: 'destructive', onPress: () => softDelete(conv) },
         ],
       );
       return;
@@ -407,7 +407,7 @@ export const ChatListScreen = () => {
     });
     // Show undo toast for 2s
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
-    setUndoToast({ id: conv.id, name: nameOf(conv) || 'Chat' });
+    setUndoToast({ id: conv.id, name: nameOf(conv) || t('chat.defaultTitle') });
     undoTimerRef.current = setTimeout(() => commitDelete(conv.id), 2000);
   };
 
@@ -457,9 +457,9 @@ export const ChatListScreen = () => {
   /** Groups: "Alice: " / "You: " before the preview (not for system lines). */
   const groupSenderPrefix = (c: Conversation) => {
     if (!c.isGroup || !c.lastMessage || c.lastMessageType === 'system') return '';
-    if (c.lastMessageSenderId && c.lastMessageSenderId === userId) return 'You: ';
+    if (c.lastMessageSenderId && c.lastMessageSenderId === userId) return t('chats.youPrefix');
     const name = c.lastMessageSenderName?.split(' ')[0];
-    return name ? `${name}: ` : '';
+    return name ? t('chats.namePrefix', { name }) : '';
   };
 
   /* ── Sub-renders ──────────────────────────────────────────── */
@@ -531,7 +531,7 @@ export const ChatListScreen = () => {
       <View style={{ flex: 1 }}>
         <Text style={[styles.notesTitle, { color: colors.text }]}>{t('chats.notesToSelf')}</Text>
         <Text style={[styles.notesSub, { color: colors.textSecondary }]} numberOfLines={1}>
-          {selfConv?.lastMessage || '0 drafts · synced locally'}
+          {selfConv?.lastMessage || t('chats.notesSubtitle')}
         </Text>
       </View>
       <Ionicons name="arrow-forward" size={18} color={colors.primary} />
@@ -605,12 +605,12 @@ export const ChatListScreen = () => {
             {item.lastMessageType === 'voice'
               ? (() => {
                   const d = item.lastMessage.match(/\d+:\d+/)?.[0];
-                  return d ? `🎤 Voice · ${d}` : '🎤 Voice message';
+                  return d ? t('preview.voiceShort', { duration: d }) : t('preview.voice');
                 })()
               : item.lastMessageType === 'image'
-              ? '📷 Photo'
+              ? t('preview.photo')
               : item.lastMessageType === 'video'
-              ? '🎥 Video'
+              ? t('preview.video')
               : item.lastMessage}
           </Text>
         </View>
@@ -678,19 +678,21 @@ export const ChatListScreen = () => {
                 <Ionicons name="close" size={24} color={colors.text} />
               </TouchableOpacity>
               <Text style={[styles.selectionTitle, { color: colors.text }]}>
-                {selectedIds.size} selected
+                {t('chats.selectedCount', { count: selectedIds.size })}
               </Text>
               <TouchableOpacity
                 style={styles.headerIcon}
                 onPress={() => {
                   if (selectedIds.size === 0) return;
                   Alert.alert(
-                    'Delete Selected',
-                    `Delete ${selectedIds.size} conversation(s)?`,
+                    t('chats.deleteSelectedTitle'),
+                    t(selectedIds.size === 1 ? 'chats.deleteSelectedBodyOne' : 'chats.deleteSelectedBody', {
+                      count: selectedIds.size,
+                    }),
                     [
-                      { text: 'Cancel', style: 'cancel' },
+                      { text: t('common.cancel'), style: 'cancel' },
                       {
-                        text: 'Delete',
+                        text: t('common.delete'),
                         style: 'destructive',
                         onPress: () => {
                           dispatch(deleteSelectedConversationsThunk([...selectedIds]));

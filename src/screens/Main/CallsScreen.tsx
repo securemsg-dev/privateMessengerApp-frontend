@@ -229,7 +229,7 @@ export const CallsScreen = () => {
           </View>
           <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('calls.emptyTitle')}</Text>
           <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-            Your call history will appear here
+            {t('calls.emptyBody')}
           </Text>
           <TouchableOpacity
             style={[styles.emptyCallBtn, { backgroundColor: colors.primary }]}
