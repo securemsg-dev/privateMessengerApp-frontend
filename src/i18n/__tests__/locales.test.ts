@@ -1,13 +1,19 @@
 /**
- * The three interface languages must stay in step: same keys, same
+ * The interface languages must stay in step: same keys, same
  * {{placeholders}}, nothing left empty.
  */
 import fs from 'fs';
 import path from 'path';
 
 import en from '../locales/en.json';
+import fil from '../locales/fil.json';
+import ja from '../locales/ja.json';
+import ko from '../locales/ko.json';
 import ms from '../locales/ms.json';
+import th from '../locales/th.json';
+import vi from '../locales/vi.json';
 import zh from '../locales/zh.json';
+import { LANGUAGES } from '..';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -22,21 +28,35 @@ function flatten(tree: Tree, prefix = ''): Record<string, string> {
 
 const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}/g) ?? []).map((p) => p.replace(/\s/g, '')).sort();
 
-const locales = { en: flatten(en), zh: flatten(zh), ms: flatten(ms) };
+const locales: Record<string, Record<string, string>> = {
+  en: flatten(en),
+  zh: flatten(zh),
+  ms: flatten(ms),
+  th: flatten(th),
+  fil: flatten(fil),
+  vi: flatten(vi),
+  ko: flatten(ko),
+  ja: flatten(ja),
+};
+const translated = Object.keys(locales).filter((lang) => lang !== 'en');
 
 describe('locale files', () => {
-  it.each(['zh', 'ms'] as const)('%s has exactly the English keys', (lang) => {
+  it('exist for every app language, and only those', () => {
+    expect(Object.keys(locales).sort()).toEqual([...LANGUAGES].sort());
+  });
+
+  it.each(translated)('%s has exactly the English keys', (lang) => {
     expect(Object.keys(locales[lang]).sort()).toEqual(Object.keys(locales.en).sort());
   });
 
-  it.each(['zh', 'ms'] as const)('%s keeps every {{placeholder}}', (lang) => {
+  it.each(translated)('%s keeps every {{placeholder}}', (lang) => {
     const wrong = Object.keys(locales.en).filter(
       (key) => JSON.stringify(placeholders(locales.en[key])) !== JSON.stringify(placeholders(locales[lang][key] ?? '')),
     );
     expect(wrong).toEqual([]);
   });
 
-  it.each(['en', 'zh', 'ms'] as const)('%s has no empty strings', (lang) => {
+  it.each(Object.keys(locales))('%s has no empty strings', (lang) => {
     expect(Object.entries(locales[lang]).filter(([, v]) => !v.trim())).toEqual([]);
   });
 });

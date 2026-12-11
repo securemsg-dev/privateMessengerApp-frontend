@@ -4,6 +4,7 @@
  * real locale strings; ML Kit is the in-memory mock.
  */
 import { configureStore } from '@reduxjs/toolkit';
+import * as ExpoLocalization from 'expo-localization';
 import * as ExpoSecureStore from 'expo-secure-store';
 
 import MlkitTranslate from '../../../modules/mlkit-translate';
@@ -12,7 +13,9 @@ import type { AppDispatch, RootState } from '../../store';
 import chatReducer, { Message } from '../../store/slices/chatSlice';
 import settingsReducer, {
   loadSettingsThunk,
+  LANGUAGE_PREF_KEY,
   OLD_TRANSLATE_TO_PREF_KEY,
+  phoneAppLanguage,
   selectTranslateTo,
   setLanguageThunk,
 } from '../../store/slices/settingsSlice';
@@ -289,5 +292,54 @@ describe('translation target', () => {
     await store.dispatch(loadSettingsThunk());
     expect(selectTranslateTo(store.getState())).toBe('en');
     expect(await SecureStore.getItemAsync(OLD_TRANSLATE_TO_PREF_KEY)).toBeNull();
+  });
+});
+
+describe('app language', () => {
+  const Localization = ExpoLocalization as unknown as {
+    __setLocales(locales: { languageTag: string; languageCode: string | null }[]): void;
+    __reset(): void;
+  };
+  beforeEach(() => (ExpoSecureStore as unknown as { __reset: () => void }).__reset());
+  afterEach(() => {
+    Localization.__reset();
+    return i18n.changeLanguage('en');
+  });
+
+  it("starts in the phone's language when none was picked, and translates into it", async () => {
+    Localization.__setLocales([{ languageTag: 'th-TH', languageCode: 'th' }]);
+    const { store } = setup();
+    await store.dispatch(loadSettingsThunk());
+    expect(store.getState().settings.language).toBe('th');
+    expect(i18n.language).toBe('th');
+    expect(selectTranslateTo(store.getState())).toBe('th');
+  });
+
+  it("uses the first of the phone's languages the app has, else English", () => {
+    Localization.__setLocales([
+      { languageTag: 'de-DE', languageCode: 'de' },
+      { languageTag: 'tl-PH', languageCode: 'tl' },
+    ]);
+    expect(phoneAppLanguage()).toBe('fil');
+    Localization.__setLocales([{ languageTag: 'vi-VN', languageCode: null }]);
+    expect(phoneAppLanguage()).toBe('vi');
+    Localization.__setLocales([{ languageTag: 'de-DE', languageCode: 'de' }]);
+    expect(phoneAppLanguage()).toBe('en');
+    Localization.__setLocales([]);
+    expect(phoneAppLanguage()).toBe('en');
+  });
+
+  it('keeps a language the user picked over the phone language', async () => {
+    Localization.__setLocales([{ languageTag: 'ja-JP', languageCode: 'ja' }]);
+    await SecureStore.setItemAsync(LANGUAGE_PREF_KEY, 'ms');
+    const { store } = setup();
+    await store.dispatch(loadSettingsThunk());
+    expect(store.getState().settings.language).toBe('ms');
+  });
+
+  it('translates into Filipino as ML Kit Tagalog', async () => {
+    const { store } = setup();
+    await store.dispatch(setLanguageThunk('fil'));
+    expect(selectTranslateTo(store.getState())).toBe('tl');
   });
 });

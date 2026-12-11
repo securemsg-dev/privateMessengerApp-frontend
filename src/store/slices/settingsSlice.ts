@@ -7,13 +7,14 @@
  * per-device settings).
  */
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { getLocales } from 'expo-localization';
 
 import { clearPushTokenApi, PUSH_TOKEN_KEY } from '../../services/api';
 import {
   registerPushToken,
   setNotificationsEnabledFlag,
 } from '../../services/push';
-import i18n from '../../i18n';
+import i18n, { Language, LANGUAGES } from '../../i18n';
 import { LangCode, toMlKitLanguage } from '../../services/translate';
 import * as SecureStore from '../../utils/secureStorage';
 
@@ -22,9 +23,28 @@ export const LANGUAGE_PREF_KEY = 'pref_language';
 /** Removed setting ("Translate messages to"); deleted on load if still saved. */
 export const OLD_TRANSLATE_TO_PREF_KEY = 'pref_translate_to';
 
-export type Language = 'en' | 'zh' | 'ms';
+export type { Language };
+export { LANGUAGES };
 
-const LANGUAGES: readonly Language[] = ['en', 'zh', 'ms'];
+/** Phone language codes that mean one of the app languages. */
+const PHONE_LANGUAGE_ALIASES: Record<string, Language> = { tl: 'fil' };
+
+/**
+ * The app language for someone who hasn't picked one: the first of the
+ * phone's languages the app has, else English.
+ */
+export function phoneAppLanguage(): Language {
+  try {
+    for (const locale of getLocales()) {
+      const code = (locale.languageCode ?? locale.languageTag.split(/[-_]/)[0]).toLowerCase();
+      const match = PHONE_LANGUAGE_ALIASES[code] ?? LANGUAGES.find((l) => l === code);
+      if (match) return match;
+    }
+  } catch {
+    /* no locale info: English */
+  }
+  return 'en';
+}
 
 interface SettingsState {
   notificationsEnabled: boolean;
@@ -49,7 +69,7 @@ export const loadSettingsThunk = createAsyncThunk<SettingsState, void>(
       SecureStore.getItemAsync(LANGUAGE_PREF_KEY),
     ]);
     const notificationsEnabled = notifPref !== '0';
-    const language: Language = LANGUAGES.find((l) => l === langPref) ?? 'en';
+    const language: Language = LANGUAGES.find((l) => l === langPref) ?? phoneAppLanguage();
     SecureStore.deleteItemAsync(OLD_TRANSLATE_TO_PREF_KEY).catch(() => {});
     setNotificationsEnabledFlag(notificationsEnabled);
     await i18n.changeLanguage(language);

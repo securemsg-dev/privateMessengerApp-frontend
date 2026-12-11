@@ -9,6 +9,7 @@ import {
   Share,
   Switch,
   Alert,
+  Dimensions,
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   Clipboard,
 } from 'react-native';
@@ -35,10 +36,16 @@ import Constants from 'expo-constants';
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
+// Each in its own language, so people can find theirs.
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'ms', label: 'Bahasa Melayu' },
   { code: 'zh', label: '简体中文' },
+  { code: 'th', label: 'ไทย' },
+  { code: 'fil', label: 'Filipino' },
+  { code: 'vi', label: 'Tiếng Việt' },
+  { code: 'ko', label: '한국어' },
+  { code: 'ja', label: '日本語' },
 ];
 
 const ON_PRIMARY = '#ffffff';
@@ -461,6 +468,7 @@ export const SettingsScreen = () => {
           <Text style={[styles.sheetTitle, { color: colors.text }]}>
             {t('settings.chooseLanguage')}
           </Text>
+          <ScrollView style={styles.languageList} bounces={false}>
           {LANGUAGES.map((lang) => (
             <TouchableOpacity
               key={lang.code}
@@ -474,6 +482,7 @@ export const SettingsScreen = () => {
               ) : null}
             </TouchableOpacity>
           ))}
+          </ScrollView>
         </View>
       </BottomSheet>
     </View>
@@ -621,4 +630,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   languageLabel: { fontSize: 15, fontWeight: '600' },
+  // Eight languages: scroll on short phones instead of running off screen.
+  languageList: { maxHeight: Dimensions.get('window').height * 0.6 },
 });

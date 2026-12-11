@@ -82,7 +82,8 @@
         }
       ],
       "./plugins/withCallForegroundService",
-      "expo-video"
+      "expo-video",
+      "expo-localization"
     ],
     "extra": {
       "eas": {
