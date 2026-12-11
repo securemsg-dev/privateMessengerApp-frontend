@@ -21,7 +21,6 @@ import { useTranslation } from 'react-i18next';
 import { RootState, AppDispatch } from '../../store';
 import {
   Language,
-  selectTranslateTo,
   setLanguageThunk,
   setNotificationsEnabledThunk,
 } from '../../store/slices/settingsSlice';
@@ -32,7 +31,6 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { getMeApi, patchMeApi } from '../../services/api';
 import { serverHasFeature } from '../../services/serverFeatures';
 import { isTranslationAvailable } from '../../services/translate';
-import { languageLabel } from '../../i18n/languages';
 import Constants from 'expo-constants';
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
@@ -144,7 +142,6 @@ export const SettingsScreen = () => {
   const bio = useSelector((s: RootState) => s.auth.bio);
   const notificationsEnabled = useSelector((s: RootState) => s.settings.notificationsEnabled);
   const language = useSelector((s: RootState) => s.settings.language);
-  const translateTo = useSelector(selectTranslateTo);
 
   const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
 
@@ -370,17 +367,6 @@ export const SettingsScreen = () => {
           <>
             <SectionHeader label={t('translate.settingsSection')} colors={colors} />
             <View style={styles.group}>
-              <Row
-                colors={colors}
-                icon="language-outline"
-                label={t('translate.translateTo')}
-                right={
-                  <Text style={[styles.rowValue, { color: colors.textSecondary }]}>
-                    {languageLabel(t, translateTo)}
-                  </Text>
-                }
-                onPress={() => navigation.navigate('TranslateTo')}
-              />
               <Row
                 colors={colors}
                 icon="download-outline"

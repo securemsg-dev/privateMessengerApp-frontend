@@ -12,10 +12,9 @@ import type { AppDispatch, RootState } from '../../store';
 import chatReducer, { Message } from '../../store/slices/chatSlice';
 import settingsReducer, {
   loadSettingsThunk,
+  OLD_TRANSLATE_TO_PREF_KEY,
   selectTranslateTo,
   setLanguageThunk,
-  setTranslateToThunk,
-  TRANSLATE_TO_PREF_KEY,
 } from '../../store/slices/settingsSlice';
 import translationReducer, { translationCacheListener } from '../../store/slices/translationSlice';
 import * as SecureStore from '../../utils/secureStorage';
@@ -66,7 +65,7 @@ function setup({ language = 'en', confirm = true }: { language?: 'en' | 'zh'; co
       getDefault({ serializableCheck: false }).prepend(translationCacheListener.middleware),
     preloadedState: {
       chat: { ...chatReducer(undefined, { type: '@@init' }), activeMessages: [makeMessage()] },
-      settings: { notificationsEnabled: true, language, translateTo: null },
+      settings: { notificationsEnabled: true, language },
     },
   });
   const prompts = {
@@ -154,8 +153,9 @@ describe('translateMessage', () => {
   it('asks for both packs at once into a non-English language', async () => {
     await mlkit.deleteModel('ko');
     const { store, prompts, run } = setup();
-    await store.dispatch(setTranslateToThunk('ms'));
+    await store.dispatch(setLanguageThunk('ms'));
     await run();
+    await store.dispatch(setLanguageThunk('en'));
 
     expect(prompts.confirm).toHaveBeenCalledWith(
       'Download Korean and Malay for translation?',
@@ -217,37 +217,24 @@ describe('translateMessage', () => {
   });
 });
 
-describe('translate-to setting', () => {
+describe('translation target', () => {
   beforeEach(() => (ExpoSecureStore as unknown as { __reset: () => void }).__reset());
+  afterEach(() => i18n.changeLanguage('en'));
 
-  it('follows the interface language until a language is picked', async () => {
+  it('is always the app language', async () => {
     const { store } = setup();
     expect(selectTranslateTo(store.getState())).toBe('en');
     await store.dispatch(setLanguageThunk('zh'));
     expect(selectTranslateTo(store.getState())).toBe('zh');
-
-    await store.dispatch(setTranslateToThunk('ko'));
-    await store.dispatch(setLanguageThunk('en'));
-    expect(selectTranslateTo(store.getState())).toBe('ko'); // an explicit pick survives
+    await store.dispatch(setLanguageThunk('ms'));
+    expect(selectTranslateTo(store.getState())).toBe('ms');
   });
 
-  it('is saved on the phone and restored at start', async () => {
-    const { store } = setup();
-    await store.dispatch(setTranslateToThunk('ja'));
-    expect(await SecureStore.getItemAsync(TRANSLATE_TO_PREF_KEY)).toBe('ja');
-
-    const fresh = setup().store;
-    await fresh.dispatch(loadSettingsThunk());
-    expect(fresh.getState().settings.translateTo).toBe('ja');
-
-    await fresh.dispatch(setTranslateToThunk(null));
-    expect(await SecureStore.getItemAsync(TRANSLATE_TO_PREF_KEY)).toBeNull();
-  });
-
-  it('ignores a saved language ML Kit cannot translate', async () => {
-    await SecureStore.setItemAsync(TRANSLATE_TO_PREF_KEY, 'la');
+  it('forgets the removed "Translate messages to" setting', async () => {
+    await SecureStore.setItemAsync(OLD_TRANSLATE_TO_PREF_KEY, 'ko');
     const { store } = setup();
     await store.dispatch(loadSettingsThunk());
-    expect(store.getState().settings.translateTo).toBeNull();
+    expect(selectTranslateTo(store.getState())).toBe('en');
+    expect(await SecureStore.getItemAsync(OLD_TRANSLATE_TO_PREF_KEY)).toBeNull();
   });
 });

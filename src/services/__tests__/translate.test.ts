@@ -11,7 +11,6 @@ import {
   MAX_CHUNK,
   missingModels,
   normalizeLanguageTag,
-  resolveTranslateTarget,
   splitForTranslation,
   SUPPORTED_LANGUAGES,
   toMlKitLanguage,
@@ -48,13 +47,12 @@ describe('language codes', () => {
     expect(toMlKitLanguage('en')).toBe('en');
     expect(toMlKitLanguage('zh')).toBe('zh');
     expect(toMlKitLanguage('ms')).toBe('ms');
+    expect(toMlKitLanguage('th')).toBe('th');
+    expect(toMlKitLanguage('fil')).toBe('tl');
+    expect(toMlKitLanguage('vi')).toBe('vi');
+    expect(toMlKitLanguage('ko')).toBe('ko');
+    expect(toMlKitLanguage('ja')).toBe('ja');
     expect(toMlKitLanguage('xx')).toBe('en');
-  });
-
-  it('translates into the picked language, else the interface language', () => {
-    expect(resolveTranslateTarget(null, 'zh')).toBe('zh');
-    expect(resolveTranslateTarget(null, 'ms')).toBe('ms');
-    expect(resolveTranslateTarget('ko', 'en')).toBe('ko');
   });
 
   it('normalises platform tags to bare ML Kit codes', () => {

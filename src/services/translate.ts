@@ -141,20 +141,23 @@ export function isTranslationAvailable(): boolean {
   return MlkitTranslate !== null;
 }
 
-/** App interface language → ML Kit code (default translation target). */
-const UI_TO_MLKIT: Record<string, LangCode> = { en: 'en', zh: 'zh', ms: 'ms' };
+/**
+ * App interface language → ML Kit code. Messages are always translated into
+ * the app language, so there is no separate setting to get wrong.
+ */
+const UI_TO_MLKIT: Record<string, LangCode> = {
+  en: 'en',
+  zh: 'zh',
+  ms: 'ms',
+  th: 'th',
+  fil: 'tl', // ML Kit calls Filipino "Tagalog"
+  vi: 'vi',
+  ko: 'ko',
+  ja: 'ja',
+};
 
 export function toMlKitLanguage(uiLanguage: string): LangCode {
   return UI_TO_MLKIT[uiLanguage] ?? ENGLISH;
-}
-
-/**
- * The language to translate messages into: the one the user picked in
- * Settings, or — until they pick one — the app's interface language. So
- * switching the interface language never overrides an explicit choice.
- */
-export function resolveTranslateTarget(picked: LangCode | null, uiLanguage: string): LangCode {
-  return picked ?? toMlKitLanguage(uiLanguage);
 }
 
 /** Old/alternative codes some platforms report → the code ML Kit translates with. */
