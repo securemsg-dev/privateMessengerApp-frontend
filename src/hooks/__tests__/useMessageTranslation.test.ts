@@ -18,6 +18,7 @@ import settingsReducer, {
 } from '../../store/slices/settingsSlice';
 import translationReducer, { translationCacheListener } from '../../store/slices/translationSlice';
 import * as SecureStore from '../../utils/secureStorage';
+import type { Connection } from '../../services/translate';
 import { canTranslate, Prompts, translateMessage } from '../useMessageTranslation';
 
 jest.mock('../../services/push', () => ({
@@ -58,7 +59,11 @@ const makeMessage = (overrides: Partial<Message> = {}): Message => ({
   ...overrides,
 });
 
-function setup({ language = 'en', confirm = true }: { language?: 'en' | 'zh'; confirm?: boolean } = {}) {
+function setup({
+  language = 'en',
+  confirm = true,
+  connection = 'cellular',
+}: { language?: 'en' | 'zh'; confirm?: boolean; connection?: Connection } = {}) {
   const store = configureStore({
     reducer: { chat: chatReducer, translation: translationReducer, settings: settingsReducer },
     middleware: (getDefault) =>
@@ -78,6 +83,7 @@ function setup({ language = 'en', confirm = true }: { language?: 'en' | 'zh'; co
       getState: store.getState as unknown as () => RootState,
       t: i18n.getFixedT(language) as never,
       prompts,
+      getConnection: async () => connection,
     });
   return { store, prompts, run };
 }
@@ -122,14 +128,38 @@ describe('translateMessage', () => {
     expect(mlkit.translate).toHaveBeenCalledTimes(1);
   });
 
-  it('asks before downloading a pack, with its size', async () => {
+  it('downloads straight away on Wi-Fi, without asking', async () => {
+    await mlkit.deleteModel('ko');
+    const { store, prompts, run } = setup({ connection: 'wifi', confirm: false });
+    await run();
+
+    expect(prompts.confirm).not.toHaveBeenCalled();
+    expect(mlkit.downloadModel).toHaveBeenCalledWith('ko', { wifiOnly: false });
+    expect(store.getState().translation.byMessageId.m1.text).toBe('[ko>en] 안녕하세요');
+  });
+
+  it('tells the user to connect when offline, and downloads nothing', async () => {
+    await mlkit.deleteModel('ko');
+    const { store, prompts, run } = setup({ connection: 'offline' });
+    await run();
+
+    expect(prompts.notify).toHaveBeenCalledWith(
+      "You're offline",
+      'Connect to the internet to download Korean. After that, translation works offline.',
+    );
+    expect(prompts.confirm).not.toHaveBeenCalled();
+    expect(mlkit.downloadModel).not.toHaveBeenCalled();
+    expect(store.getState().translation.byMessageId).toEqual({});
+  });
+
+  it('asks before using mobile data for a pack, with its size', async () => {
     await mlkit.deleteModel('ko');
     const { store, prompts, run } = setup({ confirm: false });
     await run();
 
     expect(prompts.confirm).toHaveBeenCalledWith(
       'Download Korean for translation?',
-      'About 30 MB. Wi-Fi recommended. After that, translation works offline.',
+      'About 30 MB of mobile data. After that, translation works offline.',
       'Download',
       'Cancel',
     );
@@ -138,7 +168,7 @@ describe('translateMessage', () => {
     expect(prompts.notify).not.toHaveBeenCalled();
   });
 
-  it('downloads on any network once agreed, then translates', async () => {
+  it('downloads on mobile data once agreed, then translates', async () => {
     await mlkit.deleteModel('ko');
     const { store, run } = setup();
     mlkit.identifyLanguage.mockClear();
@@ -159,7 +189,7 @@ describe('translateMessage', () => {
 
     expect(prompts.confirm).toHaveBeenCalledWith(
       'Download Korean and Malay for translation?',
-      'About 60 MB. Wi-Fi recommended. After that, translation works offline.',
+      'About 60 MB of mobile data. After that, translation works offline.',
       'Download',
       'Cancel',
     );
@@ -210,7 +240,7 @@ describe('translateMessage', () => {
 
     expect(prompts.confirm).toHaveBeenCalledWith(
       '下载韩语和中文翻译包？',
-      '约 60 MB，建议使用 Wi-Fi。下载后即可离线翻译。',
+      '将使用约 60 MB 移动数据。下载后即可离线翻译。',
       '下载',
       '取消',
     );

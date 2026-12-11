@@ -18,7 +18,13 @@ import {
   toggleShowOriginal,
   translateMessageThunk,
 } from '../store/slices/translationSlice';
-import { APPROX_PACK_MB, hasTranslatableText, isTranslationAvailable } from '../services/translate';
+import {
+  APPROX_PACK_MB,
+  Connection,
+  getConnection,
+  hasTranslatableText,
+  isTranslationAvailable,
+} from '../services/translate';
 import { languageLabel } from '../i18n/languages';
 
 /** What the long-press menu offers for a message. */
@@ -48,12 +54,19 @@ export function canTranslate(m: Message, isMine: boolean): boolean {
 }
 
 /**
- * Menu-item press: toggle an existing translation, or translate — asking to
- * download missing language packs first.
+ * Menu-item press: toggle an existing translation, or translate. A missing
+ * language pack downloads straight away on Wi-Fi; on mobile data the user
+ * is asked first; offline they're told to connect.
  */
 export async function translateMessage(
   message: Pick<Message, 'id' | 'conversationId' | 'content'>,
-  deps: { dispatch: AppDispatch; getState: () => RootState; t: T; prompts: Prompts },
+  deps: {
+    dispatch: AppDispatch;
+    getState: () => RootState;
+    t: T;
+    prompts: Prompts;
+    getConnection?: () => Promise<Connection>;
+  },
 ): Promise<void> {
   const { dispatch, getState, t, prompts } = deps;
   const state = getState();
@@ -69,15 +82,22 @@ export async function translateMessage(
   if (translateMessageThunk.rejected.match(result) && result.payload?.code === 'model_missing') {
     const { from, missing = [] } = result.payload;
     const names = missing.map(name);
-    const ok = await prompts.confirm(
-      t('translate.downloadTitle', {
-        language: names.length > 1 ? t('translate.twoLanguages', { first: names[0], second: names[1] }) : names[0],
-      }),
-      t('translate.downloadBody', { size: APPROX_PACK_MB * missing.length }),
-      t('translate.download'),
-      t('common.cancel'),
-    );
-    if (!ok) return;
+    const language =
+      names.length > 1 ? t('translate.twoLanguages', { first: names[0], second: names[1] }) : names[0];
+    const connection = await (deps.getConnection ?? getConnection)();
+    if (connection === 'offline') {
+      prompts.notify(t('translate.offlineTitle'), t('translate.offlineBody', { language }));
+      return;
+    }
+    if (connection === 'cellular') {
+      const ok = await prompts.confirm(
+        t('translate.downloadTitle', { language }),
+        t('translate.downloadBody', { size: APPROX_PACK_MB * missing.length }),
+        t('translate.download'),
+        t('common.cancel'),
+      );
+      if (!ok) return;
+    }
     const download = await dispatch(downloadLanguagesThunk({ messageId: message.id, langs: missing }));
     if (downloadLanguagesThunk.rejected.match(download)) {
       prompts.notify(t('translate.downloadFailedTitle'), t('translate.downloadFailedBody'));

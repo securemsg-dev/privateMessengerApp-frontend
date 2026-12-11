@@ -6,9 +6,12 @@
  *
  * Privacy: message text never leaves the phone. ML Kit detects the language
  * and translates on-device; its only network use is downloading a language
- * pack (after the user agrees) and its own usage metrics, which never contain
- * the text (see modules/mlkit-translate/README.md).
+ * pack (straight away on Wi-Fi, after asking on mobile data) and its own
+ * usage metrics, which never contain the text (see
+ * modules/mlkit-translate/README.md).
  */
+import * as Network from 'expo-network';
+
 import MlkitTranslate, { type MlkitTranslateModule } from '../../modules/mlkit-translate';
 
 /** BCP-47 language code as ML Kit uses it ('en', 'zh', 'ms', 'ko', …). */
@@ -354,6 +357,35 @@ export async function missingModels(from: LangCode, to: LangCode): Promise<LangC
   if (needed.length === 0) return [];
   const have = await downloadedModels();
   return needed.filter((lang) => !have.has(lang));
+}
+
+export type Connection = 'wifi' | 'cellular' | 'offline';
+
+/**
+ * How the phone is online right now, to decide whether a language pack may
+ * download without asking. Anything that isn't clearly Wi-Fi or Ethernet
+ * (mobile data, VPN, unknown) counts as mobile data, so the user is asked.
+ */
+export async function getConnection(): Promise<Connection> {
+  try {
+    const state = await Network.getNetworkStateAsync();
+    if (
+      state.type === Network.NetworkStateType.NONE ||
+      state.isConnected === false ||
+      state.isInternetReachable === false
+    ) {
+      return 'offline';
+    }
+    if (
+      state.type === Network.NetworkStateType.WIFI ||
+      state.type === Network.NetworkStateType.ETHERNET
+    ) {
+      return 'wifi';
+    }
+    return 'cellular';
+  } catch {
+    return 'cellular';
+  }
 }
 
 /** Language packs on this phone, English included. */

@@ -1,7 +1,10 @@
+import * as ExpoNetwork from 'expo-network';
+
 import Native from '../../../modules/mlkit-translate';
 import {
   deleteModel,
   downloadModels,
+  getConnection,
   hasTranslatableText,
   identifyLanguage,
   isModelDownloaded,
@@ -41,6 +44,38 @@ async function errorCode(p: Promise<unknown>): Promise<string> {
   }
   throw new Error('expected a TranslationError');
 }
+
+// The jest/mocks/expo-network.js stand-in.
+const Network = ExpoNetwork as unknown as {
+  __setState(state: object): void;
+  __reset(): void;
+  getNetworkStateAsync: jest.Mock;
+};
+
+describe('getConnection', () => {
+  afterEach(() => Network.__reset());
+
+  it('tells Wi-Fi, mobile data and offline apart', async () => {
+    expect(await getConnection()).toBe('wifi');
+    Network.__setState({ type: 'ETHERNET', isConnected: true, isInternetReachable: true });
+    expect(await getConnection()).toBe('wifi');
+    Network.__setState({ type: 'CELLULAR', isConnected: true, isInternetReachable: true });
+    expect(await getConnection()).toBe('cellular');
+    Network.__setState({ type: 'NONE', isConnected: false, isInternetReachable: false });
+    expect(await getConnection()).toBe('offline');
+    Network.__setState({ type: 'WIFI', isConnected: true, isInternetReachable: false });
+    expect(await getConnection()).toBe('offline');
+  });
+
+  it('asks (mobile data) when the connection is unclear', async () => {
+    Network.__setState({ type: 'VPN', isConnected: true, isInternetReachable: true });
+    expect(await getConnection()).toBe('cellular');
+    Network.__setState({ type: 'UNKNOWN', isConnected: true });
+    expect(await getConnection()).toBe('cellular');
+    Network.getNetworkStateAsync.mockRejectedValueOnce(new Error('no permission'));
+    expect(await getConnection()).toBe('cellular');
+  });
+});
 
 describe('language codes', () => {
   it('maps the app interface languages to ML Kit codes', () => {
