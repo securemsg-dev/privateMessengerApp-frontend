@@ -563,6 +563,7 @@
     "download": "Muat turun",
     "downloadFailedTitle": "Muat turun gagal",
     "downloadFailedBody": "Semak sambungan anda dan cuba lagi.",
+    "downloadTimeoutMobile": "Bahasa {{language}} tidak dapat dimuat turun. Telefon anda mungkin hanya membenarkan muat turun besar melalui Wi-Fi. Sambung ke Wi-Fi dan cuba lagi.",
     "offlineTitle": "Anda di luar talian",
     "offlineBody": "Sambung ke internet untuk memuat turun bahasa {{language}}. Selepas itu, terjemahan berfungsi di luar talian.",
     "cantTranslateTitle": "Tidak dapat menterjemah",

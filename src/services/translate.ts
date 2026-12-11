@@ -25,6 +25,7 @@ export type TranslationErrorCode =
   | 'same_language' // already in the target language
   | 'model_missing' // a language pack has to be downloaded first
   | 'download_failed'
+  | 'download_timeout' // a pack didn't finish downloading in time (often: phone holds big downloads for Wi-Fi)
   | 'failed';
 
 export class TranslationError extends Error {
@@ -396,23 +397,62 @@ export async function listDownloadedModels(): Promise<LangCode[]> {
 }
 
 /**
- * Download language packs (~30 MB each), one after another. Only call after
- * the user agreed. Downloads on any network by default: with `wifiOnly`,
- * Android waits for Wi-Fi before even starting.
+ * How long to wait for one ~30 MB pack before giving up. ML Kit reports no
+ * progress, and Android (MIUI especially) can hold a big download on mobile
+ * data "until Wi-Fi" forever, so without a limit the spinner never ends.
+ */
+export const DOWNLOAD_TIMEOUT_MS: Record<Exclude<Connection, 'offline'>, number> = {
+  wifi: 3 * 60_000,
+  cellular: 2 * 60_000,
+};
+
+// One native download per language at a time: a second tap, or another
+// message in the same language, waits for the download already running.
+const inFlight = new Map<LangCode, Promise<void>>();
+
+function downloadOnce(lang: LangCode, wifiOnly: boolean): Promise<void> {
+  let running = inFlight.get(lang);
+  if (!running) {
+    running = native()
+      .downloadModel(lang, { wifiOnly })
+      .then(
+        () => undefined,
+        (e: unknown) => {
+          throw nativeError(e, 'download_failed');
+        },
+      )
+      .finally(() => inFlight.delete(lang));
+    inFlight.set(lang, running);
+  }
+  return running;
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TranslationError('download_timeout')), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Download language packs (~30 MB each), one after another. Downloads on any
+ * network by default: with `wifiOnly`, Android waits for Wi-Fi before even
+ * starting. Gives up on a pack after `timeoutMs` with 'download_timeout'; ML
+ * Kit may still finish it in the background, and the next try finds it.
  */
 export async function downloadModels(
   langs: LangCode[],
-  opts: { wifiOnly?: boolean } = {},
+  opts: { wifiOnly?: boolean; timeoutMs?: number } = {},
 ): Promise<void> {
-  const mod = native();
+  native();
   for (const lang of new Set(langs)) {
     if (lang === ENGLISH) continue;
     if (!isSupportedLanguage(lang)) throw new TranslationError('unsupported', `Can't translate '${lang}'`);
-    try {
-      await mod.downloadModel(lang, { wifiOnly: opts.wifiOnly ?? false });
-    } catch (e) {
-      throw nativeError(e, 'download_failed');
-    }
+    await withTimeout(
+      downloadOnce(lang, opts.wifiOnly ?? false),
+      opts.timeoutMs ?? DOWNLOAD_TIMEOUT_MS.cellular,
+    );
   }
 }
 

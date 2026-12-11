@@ -207,6 +207,29 @@ describe('translateMessage', () => {
     expect(store.getState().translation.downloading).toEqual({});
   });
 
+  it('explains a download stuck on mobile data, and stops the spinner', async () => {
+    await mlkit.deleteModel('ko');
+    let finish!: () => void;
+    mlkit.downloadModel.mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+    jest.useFakeTimers();
+    try {
+      const { store, prompts, run } = setup({ connection: 'cellular' });
+      const done = run();
+      await jest.advanceTimersByTimeAsync(2 * 60_000);
+      await done;
+
+      expect(prompts.notify).toHaveBeenCalledWith(
+        'Download failed',
+        "Korean didn't download. Your phone may only allow large downloads on Wi-Fi. Connect to Wi-Fi and try again.",
+      );
+      expect(store.getState().translation.downloading).toEqual({});
+      expect(store.getState().translation.byMessageId).toEqual({});
+    } finally {
+      jest.useRealTimers();
+      finish();
+    }
+  });
+
   it("explains an undetected language and leaves no error behind", async () => {
     mlkit.identifyLanguage.mockResolvedValue('und');
     const { store, prompts, run } = setup();

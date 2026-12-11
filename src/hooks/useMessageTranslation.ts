@@ -98,9 +98,17 @@ export async function translateMessage(
       );
       if (!ok) return;
     }
-    const download = await dispatch(downloadLanguagesThunk({ messageId: message.id, langs: missing }));
+    const download = await dispatch(
+      downloadLanguagesThunk({ messageId: message.id, langs: missing, connection }),
+    );
     if (downloadLanguagesThunk.rejected.match(download)) {
-      prompts.notify(t('translate.downloadFailedTitle'), t('translate.downloadFailedBody'));
+      const timedOutOnData = download.payload?.code === 'download_timeout' && connection === 'cellular';
+      prompts.notify(
+        t('translate.downloadFailedTitle'),
+        timedOutOnData
+          ? t('translate.downloadTimeoutMobile', { language })
+          : t('translate.downloadFailedBody'),
+      );
       return;
     }
     result = await dispatch(translateMessageThunk({ message, to, from }));

@@ -563,6 +563,7 @@
     "download": "Download",
     "downloadFailedTitle": "Download failed",
     "downloadFailedBody": "Check your connection and try again.",
+    "downloadTimeoutMobile": "{{language}} didn't download. Your phone may only allow large downloads on Wi-Fi. Connect to Wi-Fi and try again.",
     "offlineTitle": "You're offline",
     "offlineBody": "Connect to the internet to download {{language}}. After that, translation works offline.",
     "cantTranslateTitle": "Can't translate",

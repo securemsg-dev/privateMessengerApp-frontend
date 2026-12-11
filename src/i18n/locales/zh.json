@@ -563,6 +563,7 @@
     "download": "下载",
     "downloadFailedTitle": "下载失败",
     "downloadFailedBody": "请检查网络连接后重试。",
+    "downloadTimeoutMobile": "{{language}}翻译包未能下载。你的手机可能只允许通过 Wi-Fi 下载大文件。请连接 Wi-Fi 后重试。",
     "offlineTitle": "未连接网络",
     "offlineBody": "请连接网络以下载{{language}}翻译包。下载后即可离线翻译。",
     "cantTranslateTitle": "无法翻译",

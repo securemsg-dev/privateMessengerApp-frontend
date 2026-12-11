@@ -181,6 +181,31 @@ describe('language packs', () => {
     expect(await errorCode(downloadModels(['ko']))).toBe('download_failed');
   });
 
+  it('gives up on a download that never finishes', async () => {
+    let finish!: () => void;
+    mock.downloadModel.mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+    expect(await errorCode(downloadModels(['th'], { timeoutMs: 20 }))).toBe('download_timeout');
+    finish(); // ML Kit finishing later is harmless
+  });
+
+  it('shares one download per language between callers', async () => {
+    let finish!: () => void;
+    mock.downloadModel.mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+    const first = downloadModels(['th']);
+    const second = downloadModels(['th']);
+    await Promise.resolve();
+    finish();
+    await Promise.all([first, second]);
+    expect(mock.downloadModel).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts a new download after a failed one', async () => {
+    mock.downloadModel.mockRejectedValueOnce(new Error('offline'));
+    expect(await errorCode(downloadModels(['vi']))).toBe('download_failed');
+    await downloadModels(['vi']);
+    expect(mock.downloadModel).toHaveBeenCalledTimes(2);
+  });
+
   it('refuses languages ML Kit cannot translate', async () => {
     expect(await errorCode(downloadModels(['xx']))).toBe('unsupported');
     expect(mock.downloadModel).not.toHaveBeenCalled();

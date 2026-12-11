@@ -21,6 +21,8 @@ import {
 
 import { cacheGet, cacheSet, CACHE_KEYS } from '../../services/cache';
 import {
+  Connection,
+  DOWNLOAD_TIMEOUT_MS,
   downloadModels,
   hasTranslatableText,
   identifyLanguage,
@@ -182,14 +184,19 @@ export const translateMessageThunk = createAsyncThunk<
 );
 
 /**
- * Download the language packs a message needs, after the user agreed
- * (translateMessageThunk rejected with 'model_missing').
+ * Download the language packs a message needs (translateMessageThunk
+ * rejected with 'model_missing'). `connection` picks how long to wait.
  */
 export const downloadLanguagesThunk = createAsyncThunk<
   void,
-  { messageId: string; langs: LangCode[] }
->('translation/downloadLanguages', async ({ langs }) => {
-  await downloadModels(langs, { wifiOnly: false });
+  { messageId: string; langs: LangCode[]; connection?: Exclude<Connection, 'offline'> },
+  { rejectValue: { code: TranslationErrorCode } }
+>('translation/downloadLanguages', async ({ langs, connection = 'cellular' }, { rejectWithValue }) => {
+  try {
+    await downloadModels(langs, { wifiOnly: false, timeoutMs: DOWNLOAD_TIMEOUT_MS[connection] });
+  } catch (e) {
+    return rejectWithValue({ code: isTranslationError(e) ? e.code : 'download_failed' });
+  }
 });
 
 /**
