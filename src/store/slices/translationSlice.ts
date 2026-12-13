@@ -93,7 +93,7 @@ const initialState: TranslationState = {
 };
 
 type WithTranslation = { translation: TranslationState };
-type WithChat = { chat: { activeMessages: Message[] } };
+type WithChat = { chat: { activeMessages: Message[]; activeConversationId: string | null } };
 
 /* ── Cache ─────────────────────────────────────────────── */
 
@@ -161,8 +161,13 @@ export const translateMessageThunk = createAsyncThunk<
 
       const text = await translateText(message.content, source, target);
       // Deleted while it was being translated: deleted messages aren't translatable.
-      const current = getState().chat.activeMessages.find((m) => m.id === message.id);
-      if (!current || current.deletedAt) return rejectWithValue({ code: 'unsupported', from: source });
+      // Only the open chat's messages are known; if the user left the chat
+      // meanwhile (a pack download can take minutes) the translation is kept,
+      // and a later delete still removes it.
+      const chat = getState().chat;
+      const current = chat.activeMessages.find((m) => m.id === message.id);
+      const deleted = current ? !!current.deletedAt : chat.activeConversationId === message.conversationId;
+      if (deleted) return rejectWithValue({ code: 'unsupported', from: source });
       return {
         messageId: message.id,
         translation: {
@@ -277,6 +282,10 @@ const translationSlice = createSlice({
     clearTranslationError(state, action: PayloadAction<string>) {
       delete state.errors[action.payload];
     },
+    /** Drop a translation that no longer applies (e.g. made into an earlier app language). */
+    dropTranslation(state, action: PayloadAction<string>) {
+      delete state.byMessageId[action.payload];
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -343,7 +352,7 @@ const translationSlice = createSlice({
   },
 });
 
-export const { toggleShowOriginal, clearTranslationError } = translationSlice.actions;
+export const { toggleShowOriginal, clearTranslationError, dropTranslation } = translationSlice.actions;
 
 export default translationSlice.reducer;
 
