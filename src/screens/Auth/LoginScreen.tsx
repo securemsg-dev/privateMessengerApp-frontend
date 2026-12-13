@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  Platform,
   ActivityIndicator,
   Alert,
 } from 'react-native';
@@ -116,7 +115,7 @@ export const LoginScreen = () => {
       </TouchableOpacity>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
         style={styles.inner}
       >
         <View style={styles.header}>

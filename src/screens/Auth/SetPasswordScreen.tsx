@@ -144,7 +144,7 @@ export const SetPasswordScreen = () => {
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
         style={styles.flex}
       >
         <ScrollView
