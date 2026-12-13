@@ -50,7 +50,7 @@ const SENDERS: { tag: string; sample: string }[] = [
   { tag: 'vi', sample: 'Hẹn gặp lại ngày mai' },
   { tag: 'ko', sample: '내일 봐요' },
   { tag: 'ja', sample: 'また明日' },
-  { tag: 'id', sample: 'Sampai jumpa besok' },
+  { tag: 'id', sample: 'Jumpa esok ya' }, // Malay ML Kit takes for Indonesian
   { tag: 'zh-Latn', sample: 'mingtian jian' }, // pinyin: can't be translated
   { tag: 'und', sample: 'hmm ok lol' },
   { tag: 'la', sample: 'Carpe diem' }, // identified, but ML Kit can't translate Latin
@@ -140,7 +140,8 @@ describe.each(LANGUAGES)('app in %s', (appLanguage) => {
   describe.each(CONNECTIONS)('$label', (c) => {
     it.each(SENDERS)('message identified as $tag', async (sender) => {
       const { state, prompts, shown, msg } = await runCase(appLanguage, sender, c, false);
-      const source = normalizeLanguageTag(sender.tag);
+      const tag = normalizeLanguageTag(sender.tag);
+      const source = tag === 'id' ? 'ms' : tag; // Indonesian is read as Malay
       const translatable = !!source && source !== 'la' && source !== target;
       const needed = translatable ? [...new Set([source!, target])].filter((l) => l !== 'en') : [];
 
@@ -207,7 +208,8 @@ describe.each(LANGUAGES)('app in %s', (appLanguage) => {
   it.each(SENDERS.filter((s) => !['und', 'zh-Latn', 'la'].includes(s.tag)))(
     'with the packs already on the phone, $tag translates offline without a word',
     async (sender) => {
-      const source = normalizeLanguageTag(sender.tag)!;
+      const tag = normalizeLanguageTag(sender.tag)!;
+      const source = tag === 'id' ? 'ms' : tag;
       const { state, prompts } = await runCase(appLanguage, sender, CONNECTIONS[3], true);
       if (source === target) return;
       expect(prompts.confirm).not.toHaveBeenCalled();

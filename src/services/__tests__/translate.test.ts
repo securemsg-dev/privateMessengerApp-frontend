@@ -135,6 +135,11 @@ describe('identifyLanguage', () => {
     await expect(identifyLanguage('ok')).resolves.toBeNull();
   });
 
+  it('reads Indonesian as Malay (ML Kit often mixes them up)', async () => {
+    mock.identifyLanguage.mockResolvedValueOnce('id');
+    await expect(identifyLanguage('Jom makan tengah hari esok')).resolves.toBe('ms');
+  });
+
   it('returns null for romanised text', async () => {
     mock.identifyLanguage.mockResolvedValueOnce('zh-Latn');
     await expect(identifyLanguage('ni hao ma')).resolves.toBeNull();

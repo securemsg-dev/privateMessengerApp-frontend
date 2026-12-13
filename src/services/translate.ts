@@ -327,13 +327,21 @@ function serial<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/**
+ * Detected language → the language to translate from. ML Kit often can't
+ * tell Malay from Indonesian; the app is for Malaysia, so "Indonesian" is
+ * read as Malay (no extra pack, no Malay→Malay "translation").
+ */
+const DETECTED_AS: Record<LangCode, LangCode> = { id: 'ms' };
+
 /** The message's language, or null when ML Kit isn't sure. */
 export async function identifyLanguage(text: string): Promise<LangCode | null> {
   const mod = native();
   const sample = withoutUrls(text).trim().slice(0, 2 * MAX_CHUNK);
   if (!LETTER.test(sample)) return null;
   try {
-    return normalizeLanguageTag(await mod.identifyLanguage(sample));
+    const lang = normalizeLanguageTag(await mod.identifyLanguage(sample));
+    return lang ? DETECTED_AS[lang] ?? lang : null;
   } catch (e) {
     throw nativeError(e, 'failed');
   }
