@@ -15,6 +15,7 @@ import { selectTranslateTo } from '../store/slices/settingsSlice';
 import {
   clearTranslationError,
   downloadLanguagesThunk,
+  dropTranslation,
   toggleShowOriginal,
   translateMessageThunk,
 } from '../store/slices/translationSlice';
@@ -70,11 +71,13 @@ export async function translateMessage(
 ): Promise<void> {
   const { dispatch, getState, t, prompts } = deps;
   const state = getState();
-  if (state.translation.byMessageId[message.id]) {
+  const to = selectTranslateTo(state);
+  // A translation into an earlier app language is redone into the current one.
+  const existing = state.translation.byMessageId[message.id];
+  if (existing && existing.to === to) {
     dispatch(toggleShowOriginal(message.id));
     return;
   }
-  const to = selectTranslateTo(state);
   const name = (code: string) => languageLabel(t, code);
 
   let result = await dispatch(translateMessageThunk({ message, to }));
@@ -118,6 +121,8 @@ export async function translateMessage(
   // Told now in a dialog; nothing left to show in the bubble.
   dispatch(clearTranslationError(message.id));
   const failure = result.payload ?? { code: 'failed' as const };
+  // Already in the new app language: an old translation into another one is no use.
+  if (existing && failure.code === 'same_language') dispatch(dropTranslation(message.id));
   switch (failure.code) {
     case 'undetected':
       prompts.notify(t('translate.cantTranslateTitle'), t('translate.undetected'));
@@ -163,11 +168,12 @@ export function useMessageTranslation(target: Message | null, targetIsMine: bool
   const existing = useSelector((s: RootState) =>
     target ? s.translation.byMessageId[target.id] : undefined,
   );
+  const to = useSelector(selectTranslateTo);
 
   const menuItem: TranslateMenuItem =
     !target || !canTranslate(target, targetIsMine)
       ? null
-      : !existing
+      : !existing || existing.to !== to
       ? 'translate'
       : existing.showOriginal
       ? 'showTranslation'
