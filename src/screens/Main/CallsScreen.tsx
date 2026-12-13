@@ -20,6 +20,7 @@ import { CallDTO, listCallsApi } from '../../services/api';
 import { getContacts } from '../../services/database';
 import { cacheGet, cacheSet, CACHE_KEYS } from '../../services/cache';
 import { RootState } from '../../store';
+import i18n from '../../i18n';
 
 type CallDirection = 'incoming' | 'outgoing';
 
@@ -59,11 +60,11 @@ const formatRelative = (iso: string): string => {
     d.getMonth() === now.getMonth() &&
     d.getDate() === now.getDate();
   if (sameDay) {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   }
   const diffDays = (now.getTime() - d.getTime()) / 86_400_000;
-  if (diffDays < 7) return d.toLocaleDateString([], { weekday: 'short' });
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  if (diffDays < 7) return d.toLocaleDateString(i18n.language, { weekday: 'short' });
+  return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
 };
 
 const formatDuration = (secs: number): string => {

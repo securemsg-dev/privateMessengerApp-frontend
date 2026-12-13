@@ -67,7 +67,7 @@ const STATUS_UI: Record<
 };
 
 const formatBubbleTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
 
 const sameDay = (a?: string, b?: string) => {
   if (!a || !b) return false;

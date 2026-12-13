@@ -42,6 +42,7 @@ import {
 } from '../../store/slices/chatSlice';
 import { ApiError, deleteConversationApi, updateConversationPrefsApi } from '../../services/api';
 import { serverHasFeature } from '../../services/serverFeatures';
+import i18n from '../../i18n';
 
 const ON_PRIMARY = '#ffffff';
 type FilterKey = 'all' | 'unread' | 'groups' | 'pinned';
@@ -54,11 +55,11 @@ const formatTime = (iso: string) => {
     d.getMonth() === now.getMonth() &&
     d.getFullYear() === now.getFullYear();
   if (isToday) {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   }
   const diff = (now.getTime() - d.getTime()) / 86400000;
-  if (diff < 7) return d.toLocaleDateString([], { weekday: 'short' });
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  if (diff < 7) return d.toLocaleDateString(i18n.language, { weekday: 'short' });
+  return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
 };
 
 const formatPrivateNumber = (n: string | null) => {

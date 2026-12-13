@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -225,7 +226,7 @@ export const MediaViewerModal = ({ item, onClose }: Props) => {
   };
 
   const subtitle = item?.timestamp
-    ? new Date(item.timestamp).toLocaleString([], {
+    ? new Date(item.timestamp).toLocaleString(i18n.language, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
