@@ -1,13 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Image,
+  LayoutChangeEvent,
   Modal,
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
@@ -18,6 +21,7 @@ import { Message, mediaMetaOf } from '../store/slices/chatSlice';
 import { voicePreviewText } from '../utils/waveform';
 import { bubbleSize } from '../utils/mediaSize';
 import type { TranslateMenuItem } from '../hooks/useMessageTranslation';
+import { layoutActionSheet } from '../utils/actionSheetLayout';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 const ON_PRIMARY = '#ffffff';
@@ -90,6 +94,12 @@ export const MessageActionSheet = ({
   const bubbleScale = useRef(new Animated.Value(1)).current;
   const reactionScale = useRef(new Animated.Value(0.6)).current;
   const menuTranslate = useRef(new Animated.Value(16)).current;
+  // How far the message copy slides up so the menu fits on screen.
+  const lift = useRef(new Animated.Value(0)).current;
+  const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Measured on the menu's first layout; until then, estimated from its rows.
+  const [measuredMenuHeight, setMeasuredMenuHeight] = useState<number | null>(null);
 
   useEffect(() => {
     if (visible) {
@@ -123,10 +133,40 @@ export const MessageActionSheet = ({
       bubbleScale.setValue(1);
       reactionScale.setValue(0.6);
       menuTranslate.setValue(16);
+      lift.setValue(0);
+      setMeasuredMenuHeight(null);
     }
-  }, [visible, opacity, bubbleScale, reactionScale, menuTranslate]);
+  }, [visible, opacity, bubbleScale, reactionScale, menuTranslate, lift]);
 
-  if (!visible || !message || !rect) return null;
+  // Rows in the menu, to estimate its height before it is measured.
+  const menuRows =
+    4 + // reply, forward, star, delete
+    (message?.type === 'text' ? 1 : 0) +
+    (translateItem && onTranslate ? 1 : 0) +
+    (!isSent && onReportSender ? 1 : 0) +
+    (!isSent && onBlockSender ? 1 : 0);
+  const menuHeight = measuredMenuHeight ?? 12 + 9 + menuRows * 44;
+  const layout = rect
+    ? layoutActionSheet({ rect, menuHeight, screenHeight, insets })
+    : null;
+  const liftBy = layout?.lift ?? 0;
+
+  useEffect(() => {
+    if (!visible) return;
+    Animated.spring(lift, {
+      toValue: -liftBy,
+      useNativeDriver: true,
+      friction: 8,
+      tension: 80,
+    }).start();
+  }, [visible, liftBy, lift]);
+
+  const onMenuLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    if (Math.abs(h - menuHeight) > 1) setMeasuredMenuHeight(h);
+  };
+
+  if (!visible || !message || !rect || !layout) return null;
 
   const bubbleColor = isSent ? colors.primary : colors.surface;
   const textColor = isSent ? ON_PRIMARY : colors.text;
@@ -200,10 +240,9 @@ export const MessageActionSheet = ({
     </Pressable>
   );
 
-  // Reaction strip sits ~64pt above the bubble's top edge.
-  // Menu sits 16pt below the bubble's bottom edge.
-  const reactionTop = Math.max(60, rect.y - 64);
-  const menuTop = rect.y + rect.height + 16;
+  // Strip above the message, menu below it; the group moves up when the
+  // menu wouldn't fit below (see utils/actionSheetLayout).
+  const { reactionTop, menuTop } = layout;
   const sideEdge: { left?: number; right?: number } = isSent ? { right: 16 } : { left: 16 };
 
   return (
@@ -283,7 +322,7 @@ export const MessageActionSheet = ({
             left: rect.x,
             top: rect.y,
             width: rect.width,
-            transform: [{ scale: bubbleScale }],
+            transform: [{ translateY: lift }, { scale: bubbleScale }],
           }}
         >
           <View
@@ -301,6 +340,7 @@ export const MessageActionSheet = ({
         {/* Context menu */}
         <Animated.View
           pointerEvents="box-none"
+          onLayout={onMenuLayout}
           style={[
             styles.menu,
             {
